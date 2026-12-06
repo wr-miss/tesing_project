@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "url": "http://localhost:5174/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "thIdx": 12,
+    "caseRows": 151,
+    "stamped": true,
+    "cellText": "未设置选项"
+  },
+  "interactions": {
+    "click": {
+      "selector": "#probe-target",
+      "x": 813,
+      "y": 279
+    }
+  },
+  "post": {
+    "dropdownFound": true,
+    "dropdownVisible": true,
+    "guideBoxPresent": true,
+    "saysNoOption": true,
+    "hasGoToFieldsBtn": true,
+    "hasInlineAdd": false,
+    "dropdownText": "该字段暂无选项 去「表头设置」添加",
+    "PASS": true
+  },
+  "screenshot": "p2_nooption.png"
+}

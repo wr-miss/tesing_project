@@ -1,0 +1,104 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "caseRowKey": "c-2",
+    "results": [
+      {
+        "column": "优先级",
+        "idx": 8,
+        "before": "P0",
+        "selectAppeared": true,
+        "selectDisabled": false,
+        "optionCount": 4,
+        "optionTexts": [
+          "P0",
+          "P1",
+          "P2",
+          "P3"
+        ],
+        "emptyState": "P0 P1 P0 P1 P2 P3",
+        "afterPick": "P0 P0"
+      },
+      {
+        "column": "涉及端",
+        "idx": 9,
+        "before": "",
+        "selectAppeared": true,
+        "selectDisabled": false,
+        "optionCount": 3,
+        "optionTexts": [
+          "Web",
+          "iOS",
+          "Android"
+        ],
+        "emptyState": "Web iOS Web iOS Android",
+        "afterPick": "Web"
+      },
+      {
+        "column": "涉及版本",
+        "idx": 10,
+        "before": "",
+        "selectAppeared": true,
+        "selectDisabled": false,
+        "optionCount": 0,
+        "optionTexts": [],
+        "emptyState": "该字段暂无选项 去「表头设置」添加",
+        "afterPick": null
+      },
+      {
+        "column": "测试结果",
+        "idx": 11,
+        "before": "通过",
+        "selectAppeared": true,
+        "selectDisabled": false,
+        "optionCount": 4,
+        "optionTexts": [
+          "通过",
+          "失败",
+          "阻塞",
+          "未测"
+        ],
+        "emptyState": "通过 失败 通过 失败 阻塞 未测",
+        "afterPick": "通过 通过"
+      },
+      {
+        "column": "所属模块",
+        "idx": 12,
+        "before": "",
+        "selectAppeared": true,
+        "selectDisabled": false,
+        "optionCount": 0,
+        "optionTexts": [],
+        "emptyState": "该字段暂无选项 去「表头设置」添加",
+        "afterPick": null
+      },
+      {
+        "column": "更新人",
+        "idx": 13,
+        "before": "",
+        "selectAppeared": true,
+        "selectDisabled": false,
+        "optionCount": 0,
+        "optionTexts": [],
+        "emptyState": "该字段暂无选项 去「表头设置」添加",
+        "afterPick": null
+      },
+      {
+        "column": "创建人",
+        "idx": 16,
+        "before": "",
+        "selectAppeared": true,
+        "selectDisabled": false,
+        "optionCount": 0,
+        "optionTexts": [],
+        "emptyState": "该字段暂无选项 去「表头设置」添加",
+        "afterPick": null
+      }
+    ]
+  }
+}

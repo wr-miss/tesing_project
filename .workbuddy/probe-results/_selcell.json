@@ -1,0 +1,77 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "headerTexts": [
+      "",
+      "",
+      "编号",
+      "场景 → 验证点 → 用例",
+      "前置条件",
+      "测试步骤",
+      "预期结果",
+      "测试数据",
+      "优先级",
+      "涉及端",
+      "涉及版本",
+      "测试结果",
+      "所属模块",
+      "更新人",
+      "更新时间",
+      "备注",
+      "创建人",
+      "创建时间",
+      "操作",
+      ""
+    ],
+    "idxPriority": 8,
+    "idxPlatforms": 9,
+    "caseRowKey": "c-2",
+    "tdCount": 19,
+    "priority": {
+      "column": "优先级",
+      "idx": 8,
+      "cellText": "",
+      "cellClass": "ant-table-cell",
+      "hasCopyable": true,
+      "selectAppeared": true,
+      "inputAppeared": false,
+      "dropdownCount": 1,
+      "dropdownVisible": true,
+      "optionCount": 4,
+      "optionTexts": [
+        "P0",
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "afterPickCellText": "P0",
+      "selectStillMounted": false
+    },
+    "platforms": {
+      "column": "涉及端",
+      "idx": 9,
+      "cellText": "",
+      "cellClass": "ant-table-cell",
+      "hasCopyable": true,
+      "selectAppeared": true,
+      "inputAppeared": false,
+      "dropdownCount": 1,
+      "dropdownVisible": true,
+      "optionCount": 3,
+      "optionTexts": [
+        "Web",
+        "iOS",
+        "Android"
+      ],
+      "afterPickCellText": "Web",
+      "selectStillMounted": false
+    },
+    "messages": []
+  },
+  "screenshot": ".workbuddy/probe-results/selcell.png"
+}

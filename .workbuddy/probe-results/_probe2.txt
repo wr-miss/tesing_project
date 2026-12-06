@@ -1,0 +1,28 @@
+﻿{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "waitedMs": 0,
+    "tti": 1143,
+    "loadEventMs": 1146,
+    "hasAppShell": true,
+    "hasSider": true,
+    "hasProjectSelect": true,
+    "antSelectCount": 2,
+    "resourceCount": 40,
+    "selectClasses": [
+      "ant-select ant-select-outlined css-var-_r_0_ ant-select-css-var css-dev-only-do-not-override-u6izyw ant-select-single ant-select-show-arrow",
+      "ant-select-content ant-select-content-has-value",
+      "ant-select-input",
+      "ant-select-suffix",
+      "ant-select ant-select-sm ant-select-outlined ant-pagination-options-size-changer-select ant-pagination-options-size-changer css-var-_r_0_ ant-select-css-var css-dev-only-do-not-override-u6izyw ant-select-single ant-select-show-arrow ant-select-show-search",
+      "ant-select-content ant-select-content-has-value"
+    ],
+    "bodyTextHead": "娴嬭瘯鐢ㄤ緥绠＄悊骞冲彴 TEST CASE HUB 绀轰緥椤圭洰 鍏ㄩ儴鐢ㄤ緥 290 鍒嗙粍 / 闇€姹?鎶樺彔鍏ㄩ儴 870鐗堟湰娴嬭瘯 鎼滅储 16 B鑲＄粺涓€甯佺 11 姒滃崟璺宠浆 135 涓よ瀺鏉′欢鍗?-娴嬭瘯鐜870 104 鑷€夋腐鑲′富鎺ㄩ鐜囦紭鍖?14 闀胯緢鐗堟悳绱㈠姛鑳介棶棰樹慨澶?10 鏈垎缁?鏆傛棤闇€姹?鏂板缓鍒嗙粍 鏂板缓闇€姹?鍥炴敹绔?绀轰緥椤圭洰 / 鍏ㄩ儴鐢ㄤ緥 鍏ㄩ儴灞曞紑 缂栬緫璁板綍 瀵煎叆 / 瀵煎嚭 缂栧彿 鍦烘櫙 鈫?楠岃瘉鐐?鈫?鐢ㄤ緥 鍓嶇疆鏉′欢 娴嬭瘯姝ラ 棰勬湡缁撴灉 浼樺厛绾?娑夊強绔?娑夊強鐗堟湰 娴嬭瘯缁撴灉 鎵€灞炴ā鍧?鏇存柊浜?鏇存柊鏃堕棿 澶囨敞 鍒涘缓浜?鍒涘缓鏃堕棿 鎿嶄綔 缂栧彿 鍦烘櫙 鈫?楠岃瘉鐐?鈫?鐢ㄤ緥 鍓嶇疆鏉′欢 娴嬭瘯姝ラ 棰勬湡缁撴灉 浼樺厛绾?娑?
+  },
+  "screenshot": "C:\\Users\\Administrator.DESKTOP-KN3Q23D\\AppData\\Local\\Temp\\wb_diag.png"
+}

@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "rowKey": "c-2",
+    "caseId": 2,
+    "field": {
+      "id": 5,
+      "name": "涉及端",
+      "options": [
+        "Web",
+        "iOS",
+        "Android"
+      ]
+    },
+    "columnIndex": 9,
+    "before": {
+      "chips": [
+        "Web"
+      ],
+      "apiValue": [
+        "Web"
+      ]
+    },
+    "opened": {
+      "dropdown": true,
+      "options": 3
+    },
+    "pickedFirst": true,
+    "afterFirstPick": {
+      "dropdownStillOpen": true,
+      "editorStillMounted": false,
+      "selectedTagsInEditor": 0,
+      "selectionSaved": []
+    },
+    "pickedSecond": true,
+    "afterSecondPick": {
+      "dropdownStillOpen": true,
+      "selectedTagsInEditor": 1,
+      "selectionSaved": [
+        "iOS"
+      ]
+    },
+    "afterClose": {
+      "dropdownGone": true,
+      "editorUnmounted": true,
+      "chipsInCell": [
+        "Web"
+      ]
+    },
+    "restored": {
+      "status": 200,
+      "value": [
+        "Web"
+      ]
+    }
+  },
+  "interactions": {}
+}

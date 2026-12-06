@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "url": "http://localhost:5174/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "found": true,
+    "caseId": 2,
+    "rowKey": "c-2",
+    "before": "P0",
+    "clearBtnStamped": true,
+    "clearBtnRect": {
+      "w": 70,
+      "h": 19,
+      "x": 766,
+      "y": 455
+    }
+  },
+  "interactions": {
+    "hoverMiss": "#probe-clear"
+  },
+  "post": {
+    "priorityChipTotal": 4,
+    "anyPlaceholder": true,
+    "dropdownGone": false
+  }
+}

@@ -1,0 +1,1615 @@
+:root {
+  /* 品牌色由 theme.ts 按用户选择的预设动态覆盖（--brand-primary / --brand-accent），
+     下面这两个默认值只是首帧未注入时的兜底。 */
+  --brand-primary: #3d7bff;
+  --brand-accent: #7a5af8;
+  --brand-gradient: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%);
+  --app-bg: #eef1f8;
+  /* 画布：两团品牌色光晕 + 纵向微渐变。纯色铺满整屏会「白花花一片」没层次，
+     用固定附着（background-attachment: fixed）让所有嵌套容器共用同一张视口级渐变，
+     层层叠上去也不会出现接缝错位。品牌色用 color-mix 从变量派生 —— 换预设自动跟色。 */
+  --app-canvas:
+    radial-gradient(1150px 480px at 4% -12%, color-mix(in srgb, var(--brand-primary) 30%, transparent), transparent 60%),
+    radial-gradient(950px 440px at 102% -8%, color-mix(in srgb, var(--brand-accent) 24%, transparent), transparent 62%),
+    linear-gradient(180deg, #eef3fc 0%, #e7ecf7 54%, #f1f5fc 100%);
+  --sider-canvas: linear-gradient(180deg, #ffffff 0%, #f8faff 55%, #f2f6fd 100%);
+  --app-border: #e8ecf5;
+  --card-shadow: 0 1px 2px rgba(23, 37, 72, 0.04), 0 14px 34px -16px rgba(23, 37, 72, 0.2);
+
+  /* 面板 / 中性层次（浅色） */
+  --surface: #ffffff;
+  --surface-2: #f2f5fa;
+  --surface-3: #f7f8fc;
+  --text-strong: #1a2130;
+  --text-body: #333f56;
+  --text-muted: #8f9bb0;
+  --neutral-chip-text: #667085;
+  --placeholder: #a9b4c7;
+  --scrollbar-thumb: #d7dce6;
+  --scrollbar-thumb-hover: #c2c9d6;
+
+  /* 品牌色派生（浅色） */
+  --brand-tint-1: #eaf1ff;
+  --brand-tint-2: #d7e3ff;
+  --brand-tint-border: #b9d2ff;
+  --primary-text: #2b62d9;
+  --chip-text: #2b5fd9;
+  --chip-bg: color-mix(in srgb, var(--brand-primary) 10%, transparent);
+  --chip-border: color-mix(in srgb, var(--brand-primary) 22%, transparent);
+
+  /* 表格（浅色） */
+  --thead-grad: linear-gradient(180deg, #f2f7ff 0%, #e8f0fd 100%);
+  --thead-text: #3d4a61;
+  --thead-border: #dfe8f8;
+  --row-even: #f5f8fe;
+  --row-hover: #e9f1ff;
+  --row-hover-soft: #f6f9ff;
+  --row-selected: #dfebff;
+
+  /* 顶栏 / 底栏（浅色） */
+  --header-grad: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+  --header-border: #e4eaf7;
+  --footer-grad: linear-gradient(180deg, #fbfcff 0%, #f4f7fd 100%);
+
+  /* 零部件（浅色） */
+  --stale-bg: #fffbe6;
+  --caret-text: #52607a;
+  --caret-bg: #eef2f9;
+  --caret-border: #dde4f0;
+  --tag-scene-bg: #e8f0ff;
+  --tag-scene-border: #d2e0ff;
+  --tag-scene-text: #2b5fd9;
+  --tag-cp-bg: #f2ecff;
+  --tag-cp-border: #e2d5ff;
+  --tag-cp-text: #6b46d9;
+  --tag-case-bg: #e6f7f0;
+  --tag-case-border: #cdeee0;
+  --tag-case-text: #1c8560;
+}
+
+/* ---------------- 深色模式（html[data-theme='dark']，由主题开关切换） ---------------- */
+[data-theme='dark'] {
+  --app-bg: #0d1119;
+  --app-canvas:
+    radial-gradient(1150px 480px at 4% -12%, color-mix(in srgb, var(--brand-primary) 16%, transparent), transparent 60%),
+    radial-gradient(950px 440px at 102% -8%, color-mix(in srgb, var(--brand-accent) 13%, transparent), transparent 62%),
+    linear-gradient(180deg, #0e1320 0%, #101625 54%, #0e1421 100%);
+  --sider-canvas: linear-gradient(180deg, #141a28 0%, #121826 55%, #111726 100%);
+  --app-border: #232b3e;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 34px -16px rgba(0, 0, 0, 0.55);
+
+  --surface: #161c2a;
+  --surface-2: #1b2334;
+  --surface-3: #1a2130;
+  --text-strong: #e9edf7;
+  --text-body: #c3cbdd;
+  --text-muted: #7d8aa5;
+  --neutral-chip-text: #8e9bb5;
+  --placeholder: #55617a;
+  --scrollbar-thumb: #333c52;
+  --scrollbar-thumb-hover: #42507a;
+
+  --brand-tint-1: color-mix(in srgb, var(--brand-primary) 18%, var(--surface));
+  --brand-tint-2: color-mix(in srgb, var(--brand-primary) 28%, var(--surface));
+  --brand-tint-border: color-mix(in srgb, var(--brand-primary) 38%, transparent);
+  --primary-text: color-mix(in srgb, var(--brand-primary) 45%, #ffffff);
+  --chip-text: var(--primary-text);
+
+  --thead-grad: linear-gradient(180deg, #1c2436 0%, #182031 100%);
+  --thead-text: #a9b4cc;
+  --thead-border: #2a3550;
+  --row-even: #141a29;
+  --row-hover: color-mix(in srgb, var(--brand-primary) 14%, var(--surface));
+  --row-hover-soft: #19202f;
+  --row-selected: color-mix(in srgb, var(--brand-primary) 24%, var(--surface));
+
+  --header-grad: linear-gradient(180deg, #171d2b 0%, #151b28 100%);
+  --header-border: #232b3e;
+  --footer-grad: linear-gradient(180deg, #161c2a 0%, #141a27 100%);
+
+  --stale-bg: rgba(212, 136, 6, 0.14);
+  --caret-text: #9aa7c2;
+  --caret-bg: #222a3c;
+  --caret-border: #2c3650;
+  --tag-scene-bg: rgba(96, 144, 255, 0.16);
+  --tag-scene-border: rgba(96, 144, 255, 0.32);
+  --tag-scene-text: #8db0ff;
+  --tag-cp-bg: rgba(150, 110, 255, 0.16);
+  --tag-cp-border: rgba(150, 110, 255, 0.32);
+  --tag-cp-text: #b79aff;
+  --tag-case-bg: rgba(45, 190, 140, 0.16);
+  --tag-case-border: rgba(45, 190, 140, 0.32);
+  --tag-case-text: #6fd8ac;
+}
+
+html, body, #root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+  background: var(--app-bg);
+  color: var(--text-strong);
+}
+
+/* 细滚动条 */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 锁死视口：不随内容撑高，侧栏/顶栏不会跟文档一起滑 */
+.app-shell.ant-layout {
+  position: fixed !important;
+  inset: 0 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  background: var(--app-bg) !important;
+  gap: 0 !important;
+}
+
+/* 顶部滚动进度条：平时隐藏，悬停显示 */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 1000;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: height 0.18s ease, opacity 0.18s ease, box-shadow 0.18s ease;
+}
+
+.scroll-progress-bar:hover {
+  height: 6px;
+  opacity: 1;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--brand-primary) 25%, transparent);
+}
+
+.scroll-progress-fill {
+  width: 0;
+  height: 100%;
+  background: var(--brand-gradient);
+  border-radius: 0 3px 3px 0;
+  transition: width 0.12s linear;
+}
+
+.app-shell > .ant-layout,
+.app-shell .ant-layout {
+  margin: 0 !important;
+  background: var(--app-bg) !important;
+}
+
+/* ---------------- 侧栏 ---------------- */
+
+.app-sider.ant-layout-sider {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 0 auto !important;
+  align-self: stretch !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-right: 1px solid var(--app-border) !important;
+  overflow: hidden !important;
+  background: var(--surface) !important;
+  z-index: 20;
+}
+
+.app-sider .ant-layout-sider-children {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  background: var(--surface) !important;
+}
+
+.app-sider-brand {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* 侧栏收窄后收紧内边距，保证品牌文案不被挤压换行 */
+  padding: 18px 12px 12px;
+  background: var(--surface);
+}
+
+.app-sider-brand-text {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-sider-brand-title {
+  margin: 0 !important;
+  font-size: 15px !important;
+  line-height: 1.35 !important;
+  font-weight: 700 !important;
+  color: var(--text-strong) !important;
+  letter-spacing: 0.01em;
+}
+
+.app-sider-brand-sub {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.app-sider-project {
+  flex-shrink: 0;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px 14px;
+  margin-bottom: 4px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.app-sider-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  /* 滚动下放到 .side-nav-list：顶部「全部用例」与底部「新建」常驻可见 */
+  overflow: hidden;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 侧栏骨架：上=全部用例入口，中=分组/需求列表（唯一滚动区），下=新建按钮 */
+.side-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 8px 12px;
+}
+
+.side-nav-top {
+  flex: 0 0 auto;
+}
+
+/* 「分组 / 需求」小标题 + 一键展开/折叠 */
+.side-nav-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 4px 8px;
+}
+
+.side-nav-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+/* 分组展开后，分组名与首个需求行之间不该有大空隙。
+   antd 默认：标题行下内边距 8px + 内容区上下内边距 12px（small/ghost 叠加后为 12px），
+   而相邻需求行之间只有 2px，于是「分组名 → 需求列表」看起来像断层。
+   这里把内容区上下内边距压到 2px，间距交给需求行自身的 padding 控制，
+   使分组名到首行的距离与需求行彼此之间的距离基本一致。
+   （v6 为 -panel/-body，v5 为 -content/-content-box，两种选择器都保留。） */
+.side-nav-list .ant-collapse > .ant-collapse-item > .ant-collapse-panel > .ant-collapse-body,
+.side-nav-list .ant-collapse > .ant-collapse-item > .ant-collapse-content > .ant-collapse-content-box {
+  padding-block: 2px !important;
+  padding-inline: 0 !important;
+}
+
+/* 分组标题行同步收紧，上下留白一致 */
+.side-nav-list .ant-collapse > .ant-collapse-item > .ant-collapse-header {
+  padding: 4px 12px 4px 8px !important;
+}
+
+/* 组与组之间留极小呼吸，整体更紧凑（用户要求分组/需求间距收窄） */
+.side-nav-list .ant-collapse > .ant-collapse-item + .ant-collapse-item {
+  margin-top: 2px;
+}
+
+/* 嵌套分组：子级分组整体缩进，组套组的层级一眼可辨 */
+.side-nav-list .nav-nest {
+  padding-left: 14px;
+}
+/* 子分组列表与「暂无需求/需求行」之间的小间距 */
+.side-nav-list .nav-nest .ant-collapse {
+  margin-bottom: 2px;
+}
+
+.side-nav-actions {
+  flex: 0 0 auto;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--app-border);
+}
+
+.app-sider-recycle {
+  flex-shrink: 0;
+  border-top: 1px solid var(--app-border);
+  padding: 8px 12px;
+  background: var(--surface);
+}
+
+.app-sider-recycle-btn {
+  height: 36px !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+  color: var(--text-body) !important;
+  border-radius: 8px;
+}
+
+.app-sider-recycle-btn:hover {
+  background: var(--surface-2) !important;
+  color: var(--brand-primary) !important;
+}
+
+/* 侧栏导航行（全部用例 / 需求） */
+.nav-all-row,
+.nav-req-row {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  margin-bottom: 0;
+  border-radius: 8px;
+  color: var(--text-body);
+  transition: background 0.15s ease, color 0.15s ease;
+  user-select: none;
+}
+
+.nav-req-row:hover,
+.nav-all-row:hover {
+  background: var(--surface-2);
+}
+
+.nav-row-active,
+.nav-row-active:hover {
+  background: var(--brand-tint-1);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+.nav-all-row {
+  margin-bottom: 8px;
+  padding: 9px 10px;
+  font-weight: 500;
+}
+
+.nav-all-row-icon {
+  color: var(--brand-primary);
+  font-size: 14px;
+}
+
+.nav-all-row-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-all-row-count {
+  flex-shrink: 0;
+  min-width: 22px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 18px;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--neutral-chip-text);
+}
+
+.nav-row-active .nav-all-row-count {
+  background: var(--brand-tint-2);
+  color: var(--primary-text);
+}
+
+/* 侧栏无项目引导 */
+.nav-empty {
+  text-align: center;
+  padding: 40px 14px;
+}
+
+.nav-empty-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-primary) 12%, transparent), color-mix(in srgb, var(--brand-accent) 12%, transparent));
+  color: var(--brand-primary);
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.nav-empty-text {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-body);
+}
+
+.nav-empty-hint {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* 主题切换控件：色板圆点 + 深色模式行 */
+.theme-swatch-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.theme-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  color: #fff;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.15s, transform 0.15s;
+}
+
+.theme-swatch:hover {
+  transform: scale(1.1);
+}
+
+.theme-swatch.is-active {
+  outline-color: var(--brand-primary);
+}
+
+.theme-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 深色模式下图片缩略图压一点亮度，避免高亮图刺眼 */
+[data-theme='dark'] .attach-thumb img {
+  filter: brightness(0.92);
+}
+
+/* ---------------- 主区顶栏 ---------------- */
+
+.app-main-column.ant-layout {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background: var(--app-bg) !important;
+  gap: 0 !important;
+}
+
+.app-main-header.ant-layout-header {
+  flex: 0 0 60px !important;
+  height: 60px !important;
+  line-height: 60px !important;
+  padding: 0 20px !important;
+  margin: 0 !important;
+  background: var(--surface) !important;
+  border-bottom: 1px solid var(--app-border);
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px;
+  overflow: hidden !important;
+  z-index: 15;
+}
+
+.app-main-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.app-main-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.app-main-header-icon-btn {
+  flex-shrink: 0;
+}
+
+.app-main-header-title {
+  flex: 0 1 auto;
+  min-width: 48px;
+  max-width: min(220px, 24vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.app-main-header-search {
+  width: 200px !important;
+  max-width: 24vw;
+  min-width: 96px !important;
+  flex: 0 1 200px !important;
+}
+
+/* ---------------- 主区内容 ---------------- */
+
+.app-main-content.ant-layout-content {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: var(--app-bg) !important;
+}
+
+.app-main-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden !important;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px 0;
+  background: var(--app-bg);
+  box-sizing: border-box;
+}
+
+/* 空状态（项目内无需求） */
+.app-main-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  background: var(--app-bg);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 420px;
+}
+
+.empty-state-icon {
+  width: 72px;
+  height: 72px;
+  margin-bottom: 20px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-primary) 12%, transparent), color-mix(in srgb, var(--brand-accent) 12%, transparent));
+  color: var(--brand-primary);
+  font-size: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-state-title {
+  margin: 0 0 8px !important;
+  color: var(--text-strong) !important;
+}
+
+.empty-state-desc {
+  max-width: 360px;
+  line-height: 1.7;
+}
+
+/* 空状态（无任何项目时的欢迎页） */
+.empty-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 460px;
+  padding: 48px 40px;
+  border-radius: 20px;
+  background:
+    radial-gradient(60% 70% at 50% 0%, color-mix(in srgb, var(--brand-primary) 8%, transparent), color-mix(in srgb, var(--brand-accent) 5%, transparent)),
+    var(--surface);
+  border: 1px solid var(--app-border);
+  box-shadow: 0 12px 40px rgba(31, 41, 72, 0.06);
+}
+
+.empty-hero-badge {
+  width: 104px;
+  height: 104px;
+  margin-bottom: 24px;
+  border-radius: 28px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand-primary) 10%, transparent), color-mix(in srgb, var(--brand-accent) 10%, transparent));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-hero-title {
+  margin: 0 0 10px !important;
+  font-weight: 700 !important;
+  color: var(--text-strong) !important;
+}
+
+.empty-hero-sub {
+  max-width: 380px;
+  line-height: 1.8;
+}
+
+.empty-hero-cta {
+  margin-top: 24px;
+  height: 44px !important;
+  padding: 0 28px !important;
+  font-size: 15px !important;
+  border-radius: 10px !important;
+  background: var(--brand-gradient) !important;
+  border: none !important;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--brand-primary) 35%, transparent);
+}
+
+.empty-hero-cta:hover {
+  filter: brightness(1.05);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--brand-primary) 40%, transparent);
+}
+
+.empty-hero-tip {
+  margin-top: 14px;
+  font-size: 12px;
+}
+
+.case-table-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  background: var(--app-bg);
+}
+
+.case-table-spin,
+.case-table-spin .ant-spin-container {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+
+.case-table-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden !important;
+  gap: 8px;
+}
+
+.case-table-toolbar {
+  flex: 0 0 auto;
+}
+
+.case-table-body-host {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden !important;
+}
+
+.case-table-body-host .ant-table-wrapper,
+.case-table-body-host .ant-table,
+.case-table-body-host .ant-table-container {
+  min-width: 0 !important;
+  height: 100% !important;
+}
+
+.case-table-body-host .ant-table-wrapper {
+  overflow: hidden;
+}
+
+/* 表格观感：表头浅灰蓝、加粗 */
+.case-table-wrap .ant-table {
+  border-radius: 10px;
+}
+
+.case-table-wrap .ant-table-thead > tr > th {
+  font-weight: 600 !important;
+  color: var(--thead-text) !important;
+}
+
+/* 表头竖向吸顶；多选/操作列横滑冻结 */
+.case-table-wrap .ant-table-thead > tr > th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-3) !important;
+}
+.case-table-wrap .ant-table-cell-fix-left,
+.case-table-wrap .ant-table-selection-column {
+  background: var(--surface) !important;
+}
+.case-table-wrap .ant-table-thead .ant-table-cell-fix-left,
+.case-table-wrap .ant-table-thead .ant-table-selection-column {
+  position: sticky;
+  z-index: 5 !important;
+  background: var(--surface-3) !important;
+}
+.case-table-wrap .ant-table-tbody .ant-table-cell-fix-left,
+.case-table-wrap .ant-table-tbody .ant-table-selection-column {
+  position: sticky;
+  z-index: 3;
+  background: var(--surface) !important;
+}
+.case-table-wrap .ant-table-cell-fix-right {
+  background: var(--surface) !important;
+}
+.case-table-wrap .ant-table-thead .ant-table-cell-fix-right {
+  z-index: 5 !important;
+  background: var(--surface-3) !important;
+}
+
+.case-table-wrap .ant-table-tbody > tr > td {
+  vertical-align: top;
+}
+
+.case-table-wrap .ant-table-tbody > tr:hover > td {
+  background: var(--row-hover-soft) !important;
+}
+
+/* ---------------- 单元格的可编辑信号 ----------------
+   此前单元格与普通文本长得一模一样：能编辑的看不出来、空值只渲染一个空格，
+   用户「根本不知道点哪」。这里给三类单元格统一补上视觉信号。 */
+
+.copy-icon {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.copyable-cell:hover .copy-icon {
+  opacity: 0.85;
+}
+
+/* 文本单元格：悬停 = 浅底 + 一圈描边 + 蓝色铅笔按钮，明确「这格能点」 */
+.copyable-cell.is-editable {
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin: -1px -5px;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+.copyable-cell.is-editable:hover {
+  background: var(--brand-tint-1);
+  box-shadow: inset 0 0 0 1px var(--brand-tint-border);
+}
+
+/* 铅笔做成一个「小按钮」而不是一根细线图标：
+   细线图标在密集表格里根本注意不到，这恰恰是用户抱怨「不知道点哪」的原因。 */
+.edit-icon {
+  opacity: 0;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--brand-primary);
+  background: var(--brand-tint-1);
+  box-shadow: inset 0 0 0 1px var(--brand-tint-border);
+  transition: opacity 0.15s;
+}
+.copyable-cell.is-editable:hover .edit-icon {
+  opacity: 1;
+}
+
+/* 空单元格：只在悬停时浮出「单击填写」，平时不铺一屏占位文案 */
+.cell-blank-hint {
+  opacity: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  transition: opacity 0.15s;
+}
+.copyable-cell.is-editable:hover .cell-blank-hint {
+  opacity: 1;
+}
+
+/* 单/多选单元格：值 = 标签，右侧常显一个下拉按钮 ——「这里是个下拉」不再需要猜 */
+.select-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin: -1px -5px;
+}
+.select-cell.is-editable {
+  cursor: pointer;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+.select-cell.is-editable:hover {
+  background: var(--brand-tint-1);
+  box-shadow: inset 0 0 0 1px var(--brand-tint-border);
+}
+.select-cell-values {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.select-chip {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 7px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 18px;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  color: var(--chip-text);
+}
+.select-chip-more {
+  background: var(--surface-2);
+  border-color: var(--app-border);
+  color: var(--neutral-chip-text);
+}
+.select-cell-placeholder {
+  font-size: 12px;
+  color: var(--placeholder);
+}
+/* 下拉按钮：常显的浅灰小方块 + 深色箭头，悬停变实心品牌色。
+   裸箭头（antd 默认那个 10px 的细三角）在密集表格里几乎看不见 —— 这正是
+   「选择箭头根本看不到」的直接原因，所以这里给它一个明确的按钮外形。 */
+.select-cell-caret {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 10px;
+  color: var(--caret-text);
+  background: var(--caret-bg);
+  box-shadow: inset 0 0 0 1px var(--caret-border);
+  transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.select-cell.is-editable:hover .select-cell-caret {
+  color: #fff;
+  background: var(--brand-primary);
+  box-shadow: inset 0 0 0 1px var(--brand-primary);
+}
+/* 非用例行（场景 / 验证点）只读：标签降饱和，且不显示下拉按钮 */
+.select-cell:not(.is-editable) .select-chip {
+  background: var(--surface-2);
+  border-color: var(--app-border);
+  color: var(--text-body);
+}
+.select-cell:not(.is-editable) .select-cell-caret {
+  display: none;
+}
+
+/* 单/多选字段未配选项时的下拉空状态：文案 + 直达「表头设置」的引导 */
+.select-no-option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.select-no-option .ant-btn {
+  align-self: flex-start;
+  font-size: 12px;
+}
+
+/* 下拉底部的「清空选择」。单/多选都没有天然的取消方式（单选要悬停才露出叉，
+   多选更是只能逐项回下拉里点掉），而「取消选择」是一条正常操作 —— 得给它一个
+   一眼能看见的出口。选项的增删则统一去「表头设置」，这里不再提供「输入即新增」。 */
+.select-clear-row {
+  display: flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 12px 4px;
+}
+.select-clear-row .ant-btn {
+  font-size: 12px;
+}
+
+/* ---------------- 单元格截图附件（备注 / 测试数据） ---------------- */
+
+/* 整格都是「拖入 / 粘贴」的落点。
+   注意用 outline 而不是 box-shadow 做选中环 —— outline 不占布局，
+   出现/消失不会把行高或列宽顶动一下。 */
+.attach-zone {
+  position: relative;
+  border-radius: 6px;
+}
+
+.attach-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 6px;
+  outline: 2px solid transparent;
+  outline-offset: 1px;
+  transition: outline-color 0.15s, background 0.15s;
+}
+/* 焦点圈由「选中态」统一表达，别再叠一层默认 outline */
+.attach-cell:focus {
+  outline: none;
+}
+/* 当前「粘贴目标」：Ctrl+V 与拖入都会落到这一格 —— 必须一眼可见 */
+.attach-cell.is-target {
+  outline-color: color-mix(in srgb, var(--brand-primary) 50%, transparent);
+  background: color-mix(in srgb, var(--brand-primary) 8%, transparent);
+}
+.attach-cell.is-dragover {
+  background: color-mix(in srgb, var(--brand-primary) 10%, transparent);
+}
+/* 角标替用户把「这格已选中」说出来，省得他猜 Ctrl+V 会贴到哪 */
+.attach-target-chip {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--brand-primary);
+  color: #fff;
+  font-size: 10px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* 空态：一句话讲清「能点、能拖、能粘」，替掉原来那个孤零零的「＋」 */
+.attach-empty-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px dashed var(--app-border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-body);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.attach-empty-drop:hover {
+  color: var(--brand-primary);
+  border-color: var(--brand-primary);
+  background: var(--brand-tint-1);
+}
+.attach-empty-main .anticon {
+  margin-right: 4px;
+}
+.attach-empty-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* 拖拽悬停：整格高亮 + 文案，明确告诉用户可以松手了 */
+.attach-drop-overlay {
+  position: absolute;
+  inset: -3px;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--brand-primary);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--brand-primary) 12%, transparent);
+  color: var(--chip-text);
+  font-size: 12px;
+  pointer-events: none;
+}
+.attach-cell.is-dragover .attach-drop-overlay {
+  display: flex;
+}
+
+.attach-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.attach-thumb {
+  position: relative;
+  display: inline-flex;
+  line-height: 0;
+}
+
+.attach-thumb img {
+  display: block;
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+}
+
+/* 删除按钮只在悬停该缩略图时出现，平时不干扰阅读 */
+.attach-thumb-del {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.attach-thumb:hover .attach-thumb-del {
+  display: inline-flex;
+}
+
+.attach-thumb-del:hover {
+  background: #ff4d4f;
+}
+
+/* 「+」上传入口：低调虚线方块，悬停才明显 */
+.attach-add {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #c9d4e6;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.attach-add:hover {
+  color: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+/* ---------------- 底栏 ---------------- */
+
+.app-main-footer {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 20px 12px;
+  border-top: 1px solid var(--app-border);
+  background: var(--surface);
+  min-width: 0;
+}
+
+.app-main-footer-add {
+  flex: 0 0 auto;
+}
+
+.app-main-footer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.recycle-table .ant-table-cell {
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.recycle-table .ant-table-cell .ant-typography {
+  white-space: nowrap;
+}
+
+/* Excel 预览：表头更醒目 + 按场景分组隔行底色 */
+.excel-preview-table .ant-table-thead > tr > th {
+  background: var(--brand-tint-1) !important;
+  font-weight: 600;
+}
+.excel-preview-table .ant-table-tbody > tr.excel-preview-band > td {
+  background: var(--row-even);
+}
+
+/* ---------------- 画布与视觉层次 ----------------
+   锁定视口的应用里，真正铺满屏幕的是「侧栏 / 顶栏 / 表格卡片」这几块白面，
+   所以解决「背景太白太单调」不能只给 body 换个颜色 —— 得同时给这几块加层次：
+   画布渐变 + 卡片描边投影 + 表头/侧栏微渐变 + 隔行底色。 */
+
+.app-shell.ant-layout,
+.app-main-scroll,
+.case-table-viewport,
+.app-main-empty {
+  background-color: var(--app-bg) !important;
+  background-image: var(--app-canvas) !important;
+  background-attachment: fixed !important;
+}
+
+/* 侧栏：整体一层极淡的纵向渐变（子元素透明，避免每块各自铺一遍出现接缝） */
+.app-sider.ant-layout-sider {
+  background: var(--sider-canvas) !important;
+}
+.app-sider .ant-layout-sider-children,
+.app-sider-brand,
+.app-sider-project,
+.app-sider-scroll,
+.app-sider-recycle {
+  background: transparent !important;
+}
+
+/* 顶栏：微渐变 + 顶部一条品牌色细线 + 底部柔和投影，把工具栏从内容区「抬」起来 */
+.app-main-header.ant-layout-header {
+  position: relative;
+  background: var(--header-grad) !important;
+  border-bottom: 1px solid var(--header-border) !important;
+  box-shadow: 0 6px 18px -14px rgba(23, 37, 72, 0.35);
+}
+.app-main-header.ant-layout-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--brand-gradient);
+  opacity: 0.85;
+}
+
+/* 底栏 */
+.app-main-footer {
+  background: var(--footer-grad) !important;
+}
+
+/* 表格卡片：描边 + 圆角 + 投影，让画布在四周露出来，页面立刻有层次 */
+.case-table-wrap .ant-table {
+  background: var(--surface);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+/* 表头：浅蓝渐变，比原来的纯 #f7f8fc 更有指向性（含冻结列，否则会露出旧底色） */
+.case-table-wrap .ant-table-thead > tr > th,
+.case-table-wrap .ant-table-thead .ant-table-cell-fix-left,
+.case-table-wrap .ant-table-thead .ant-table-selection-column,
+.case-table-wrap .ant-table-thead .ant-table-cell-fix-right {
+  background: var(--thead-grad) !important;
+  color: var(--thead-text) !important;
+  border-bottom: 1px solid var(--thead-border) !important;
+}
+
+/* 隔行底色：用 `of .ant-table-row` 限定 —— antd 在有 scroll 时会插一行隐藏的
+   测量行（measure row），直接用 nth-child 会把奇偶整体翻过来 */
+.case-table-wrap .ant-table-tbody > tr.ant-table-row:nth-child(even of .ant-table-row) > td {
+  background: var(--row-even) !important;
+}
+.case-table-wrap .ant-table-tbody > tr.ant-table-row:hover > td {
+  background: var(--row-hover) !important;
+}
+/* 选中行必须排在隔行 / 悬停之后，否则会被它们的 !important 盖掉 */
+.case-table-wrap .ant-table-tbody > tr.ant-table-row-selected > td,
+.case-table-wrap .ant-table-tbody > tr.ant-table-row-selected:hover > td {
+  background: var(--row-selected) !important;
+}
+
+/* 层级标签上色：整张表此前只有黑白灰，给「场景 / 验证点 / 用例」三种层级一点颜色，
+   视线上更容易分层，也是「背景太单调」最省力的解法。 */
+.row-level-tag {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.row-level-tag.level-scene {
+  background: var(--tag-scene-bg);
+  border-color: var(--tag-scene-border);
+  color: var(--tag-scene-text);
+}
+.row-level-tag.level-checkpoint {
+  background: var(--tag-cp-bg);
+  border-color: var(--tag-cp-border);
+  color: var(--tag-cp-text);
+}
+.row-level-tag.level-case {
+  background: var(--tag-case-bg);
+  border-color: var(--tag-case-border);
+  color: var(--tag-case-text);
+}
+
+/* 表格上方的用法提示条：把「点哪里能编辑」直接写在界面上 */
+.case-table-hint {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--brand-tint-border);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--brand-primary) 7%, transparent), color-mix(in srgb, var(--brand-accent) 5%, transparent));
+  color: var(--text-body);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.case-table-hint .anticon {
+  margin-top: 2px;
+  color: var(--brand-primary);
+}
+.case-table-hint strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+/* ===========================================================================
+   执行视图：左「批次列表」 + 右「台账」
+   =========================================================================== */
+.app-main-view-switch {
+  flex: 0 0 auto;
+  margin-right: 4px;
+}
+
+.exec-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+  box-sizing: border-box;
+}
+
+.exec-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.exec-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+}
+
+/* ---- 左：批次列表 ---- */
+.exec-runs {
+  flex: 0 0 296px;
+  min-width: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.exec-runs-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+}
+
+.exec-run-item {
+  flex: 0 0 auto;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+
+.exec-run-item:hover {
+  border-color: var(--brand-tint-border);
+  box-shadow: 0 6px 18px -12px rgba(23, 37, 72, 0.35);
+}
+
+.exec-run-item.active {
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-primary) 15%, transparent);
+}
+
+.exec-run-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.exec-run-item-top .ant-typography {
+  font-size: 13px;
+  color: var(--text-strong);
+}
+
+.exec-run-item-meta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 4px;
+}
+
+.exec-run-item-bar {
+  margin-top: 6px;
+}
+
+.exec-run-item-bar .ant-progress {
+  margin: 0;
+  line-height: 1;
+}
+
+.exec-run-item-counts {
+  margin-top: 4px;
+  display: flex;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.c-pass {
+  color: #1c8560;
+}
+.c-fail {
+  color: #cf1322;
+}
+.c-untested {
+  color: #8f9bb0;
+}
+
+/* ---- 右：台账 ---- */
+.exec-detail {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 14px 14px 0;
+  box-sizing: border-box;
+  box-shadow: var(--card-shadow);
+}
+
+.exec-detail-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.exec-detail-title {
+  min-width: 0;
+}
+
+.exec-detail-stats {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--brand-primary) 6%, transparent), color-mix(in srgb, var(--brand-accent) 4%, transparent));
+  border: 1px solid var(--brand-tint-border);
+}
+
+.exec-stat {
+  min-width: 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.exec-stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.exec-stat-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-strong);
+  line-height: 1.1;
+}
+
+.exec-stat-value.tone-pass {
+  color: #1c8560;
+}
+.exec-stat-value.tone-fail {
+  color: #cf1322;
+}
+.exec-stat-value.tone-block {
+  color: #d48806;
+}
+
+.exec-detail-rate {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+}
+
+.exec-detail-rate-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--brand-primary);
+  line-height: 1.1;
+}
+
+.exec-detail-note {
+  flex: 0 0 auto;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.exec-detail-table {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.exec-detail-table .ant-table-wrapper {
+  height: 100%;
+}
+
+/* 用例在测完之后被改过：整行淡黄底，扫一眼就能看到 */
+.exec-row-stale > td {
+  background: var(--stale-bg) !important;
+}
+
+/* 台账里的用例名可点：跳到用例库定位该行。给个可点击的视觉信号 */
+.exec-case-link {
+  cursor: pointer;
+  color: var(--primary-text);
+}
+.exec-case-link:hover {
+  text-decoration: underline;
+}
+
+/* 从执行库跳转过来：目标行闪烁高亮几秒，帮助在长列表里一眼锁定 */
+@keyframes rowFlash {
+  0%, 100% { background: transparent; }
+  25%, 75% { background: color-mix(in srgb, var(--brand-primary) 18%, transparent); }
+  50% { background: color-mix(in srgb, var(--brand-primary) 30%, transparent); }
+}
+tr.row-flash > td {
+  animation: rowFlash 0.8s ease-in-out 3;
+}
+
+.exec-code {
+  font-family: var(--mono-font, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 12px;
+}
+
+/* 台账里把次要信息压成第二行，腾出横向空间给「用例名」与「备注」 */
+.exec-cell-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.exec-cell-line1 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.exec-cell-line1 .ant-typography {
+  font-size: 13px;
+}
+
+.exec-cell-sub {
+  font-size: 11px !important;
+  line-height: 1.35;
+}
+
+/* ---- 建批次 / 环境管理 表单 ---- */
+.exec-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exec-form-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.exec-form-row > label {
+  flex: 0 0 62px;
+  font-size: 13px;
+  color: var(--text-body);
+}
+
+/* ---- 执行概览 ---- */
+.exec-overview {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 14px;
+  box-sizing: border-box;
+  box-shadow: var(--card-shadow);
+}

@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "idleWindowMs": 3001,
+    "idleLongTaskCount": 0,
+    "idleLongTaskTotalMs": 0,
+    "idleLongTasks": [],
+    "frameCount": 90,
+    "frameAvg": 16.5,
+    "frameP50": 16.7,
+    "frameP95": 16.8,
+    "frameMax": 33.3,
+    "rows": 196,
+    "tableScrollY": 733
+  }
+}

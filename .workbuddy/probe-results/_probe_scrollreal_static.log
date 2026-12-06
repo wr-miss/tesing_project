@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "stepPx": 120,
+    "steps": 40,
+    "rows": 196,
+    "domNodesInHost": 15639,
+    "virtual": false,
+    "finalScrollTop": 4800,
+    "wallMs": 1559,
+    "fps": 25.7,
+    "msPerStep": 39,
+    "frameAvg": 40.8,
+    "frameP50": 33.3,
+    "frameP95": 116.8,
+    "frameMax": 166.6,
+    "over32ms": 31,
+    "over50ms": 6,
+    "afterScrollSettleMs": 0
+  }
+}

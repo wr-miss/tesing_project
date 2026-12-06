@@ -1,0 +1,69 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "select": {
+      "cells": 1365,
+      "editableCells": 1057,
+      "carets": 1057,
+      "visibleCarets": 1057,
+      "chips": 6,
+      "placeholders": 1359,
+      "placeholderSamples": [
+        "",
+        "",
+        ""
+      ],
+      "sampleChips": [
+        "P0"
+      ]
+    },
+    "text": {
+      "editableCells": 755,
+      "editIcons": 755,
+      "blankHints": 440,
+      "readOnlyCells": 220,
+      "editIconsInReadOnly": 0
+    },
+    "attach": {
+      "zones": 302,
+      "emptyDrop": 302,
+      "emptyText": "添加截图拖入图片或按 Ctrl+V 粘贴",
+      "addButtons": 0,
+      "overlays": 302,
+      "thumbs": 0
+    },
+    "hint": "单击任意用例行的单元格即可编辑（悬停会浮出铅笔图标）；单/多选单元格点开即展开选项；备注 / 测试数据还支持把图片拖进单元格或按 Ctrl+V 粘贴。",
+    "visual": {
+      "scrollBgImage": "radial-gradient(1100px 460px at 6% -10%, rgba(61, 123, 255, 0.2), rgba(0",
+      "viewportBgImage": "radial-gradient(1100px 460px at 6% -10%, rgba(61, 123, 255, 0.2), rgba(0",
+      "siderBgImage": "linear-gradient(rgb(255, 255, 255) 0%, rgb(248, 250, 255) 55%, rgb(242, ",
+      "headerBgImage": "linear-gradient(rgb(255, 255, 255) 0%, rgb(248, 250, 255) 100%)",
+      "theadBgImage": "linear-gradient(rgb(242, 247, 255) 0%, rgb(232, 240, 253) 100%)",
+      "cardShadow": "rgba(23, 37, 72, 0.04) 0px 1px 2px 0px, rgba(23, 37, 72, 0.2",
+      "cardRadius": "12px"
+    },
+    "rows": {
+      "count": 195,
+      "measureRows": 1,
+      "first": {
+        "td": "rgb(255, 255, 255)",
+        "fixed": null
+      },
+      "second": {
+        "td": "rgb(250, 251, 254)",
+        "fixed": null
+      },
+      "third": {
+        "td": "rgb(255, 255, 255)",
+        "fixed": null
+      }
+    }
+  },
+  "interactions": {},
+  "screenshot": ".workbuddy/probe-results/ux.png"
+}

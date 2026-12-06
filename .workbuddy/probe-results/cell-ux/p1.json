@@ -1,0 +1,38 @@
+{
+  "ok": true,
+  "url": "http://localhost:5174/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "thIdx": 8,
+    "caseRows": 151,
+    "rowsWithPriorityValue": 5,
+    "stamped": true,
+    "cellText": "P0"
+  },
+  "interactions": {
+    "click": {
+      "selector": "#probe-target",
+      "x": 813,
+      "y": 279
+    }
+  },
+  "post": {
+    "dropdownFound": true,
+    "dropdownVisible": true,
+    "hasClearAction": true,
+    "hasInlineAdd": false,
+    "optionCount": 4,
+    "optionTexts": [
+      "P0",
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "dropdownText": "P0 P1 P0 P1 P2 P3 清空选择",
+    "PASS": true
+  },
+  "screenshot": "p1_dropdown.png"
+}

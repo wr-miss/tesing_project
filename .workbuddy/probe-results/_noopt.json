@@ -1,0 +1,10 @@
+{
+  "ok": false,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probeError": "TypeError: Cannot read properties of null (reading 'dispatchEvent')\n    at click (<anonymous>:18:8)\n    at <anonymous>:86:5",
+  "screenshot": ".workbuddy/probe-results/noopt.png"
+}

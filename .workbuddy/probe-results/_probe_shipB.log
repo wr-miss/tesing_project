@@ -1,0 +1,109 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "startupTiming": null,
+    "project": "",
+    "headerTitle": "示例项目 / 全部用例",
+    "rows": 196,
+    "cells": 3724,
+    "domNodesInHost": 18055,
+    "verticalScrollCandidates": [
+      {
+        "sel": "ant-table-body",
+        "scrollW": 3158,
+        "clientW": 1104,
+        "scrollH": 26614,
+        "clientH": 718,
+        "boxH": 733,
+        "canScrollY": true,
+        "canScrollX": true
+      },
+      {
+        "sel": "SPAN",
+        "scrollW": 168,
+        "clientW": 168,
+        "scrollH": 824,
+        "clientH": 220,
+        "boxH": 220,
+        "canScrollY": true,
+        "canScrollX": false
+      },
+      {
+        "sel": "SPAN",
+        "scrollW": 168,
+        "clientW": 168,
+        "scrollH": 390,
+        "clientH": 220,
+        "boxH": 220,
+        "canScrollY": true,
+        "canScrollX": false
+      }
+    ],
+    "horizontalScrollCandidates": [
+      {
+        "sel": "ant-table-header",
+        "scrollW": 3173,
+        "clientW": 1119,
+        "scrollH": 40,
+        "clientH": 40,
+        "boxH": 40,
+        "canScrollY": false,
+        "canScrollX": true
+      },
+      {
+        "sel": "ant-table-body",
+        "scrollW": 3158,
+        "clientW": 1104,
+        "scrollH": 26614,
+        "clientH": 718,
+        "boxH": 733,
+        "canScrollY": true,
+        "canScrollX": true
+      },
+      {
+        "sel": "ant-table-cell ant-table-selection-column ant-table-cell-fix ant-table-cell-fix-",
+        "scrollW": 77,
+        "clientW": 47,
+        "scrollH": 40,
+        "clientH": 39,
+        "boxH": 40,
+        "canScrollY": false,
+        "canScrollX": true
+      }
+    ],
+    "vertical": {
+      "steps": 40,
+      "renderedFrames": 40,
+      "wallMs": 949,
+      "fps": 42.1,
+      "msPerStep": 23.7,
+      "frames": 39,
+      "avg": 24.4,
+      "p50": 16.8,
+      "p95": 33.4,
+      "max": 33.4,
+      "over32ms": 18,
+      "over50ms": 0
+    },
+    "horizontal": {
+      "steps": 40,
+      "renderedFrames": 40,
+      "wallMs": 1316,
+      "fps": 30.4,
+      "msPerStep": 32.9,
+      "frames": 39,
+      "avg": 32.9,
+      "p50": 33.3,
+      "p95": 50,
+      "max": 100,
+      "over32ms": 33,
+      "over50ms": 1
+    }
+  },
+  "screenshot": "_shipB.png"
+}

@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "baseline": {
+      "fieldId": 6,
+      "type": "multi",
+      "options": []
+    },
+    "colIndex": 10,
+    "rowKey": "c-2",
+    "typedFirst": true,
+    "createdFirst": true,
+    "afterFirst": {
+      "dropdownStillOpen": true,
+      "editorStillMounted": true,
+      "searchCleared": true,
+      "tagsInEditor": [
+        "自动化多选A"
+      ]
+    },
+    "typedSecond": true,
+    "createdSecond": true,
+    "afterSecond": {
+      "dropdownStillOpen": true,
+      "tagsInEditor": [
+        "自动化多选A",
+        "自动化多选B"
+      ]
+    },
+    "pool": {
+      "options": [
+        "自动化多选A",
+        "自动化多选B"
+      ],
+      "bothAdded": true
+    },
+    "savedValue": [
+      "自动化多选A",
+      "自动化多选B"
+    ],
+    "chipsInCell": [
+      "自动化多选A",
+      "自动化多选B"
+    ],
+    "restored": {
+      "options": [],
+      "matchesBaseline": true
+    },
+    "valueAfterRestore": null
+  },
+  "interactions": {}
+}

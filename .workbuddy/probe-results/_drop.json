@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "before": {
+      "thumbs": 0
+    },
+    "dragoverHighlight": "flex",
+    "dropUploaded": true,
+    "afterDrop": {
+      "thumbs": 1,
+      "ids": [
+        1
+      ]
+    },
+    "dragoverCleared": "none",
+    "focusedZone": "attach-zone is-editable",
+    "pasteUploaded": true,
+    "afterPaste": {
+      "thumbs": 2,
+      "ids": [
+        1,
+        2
+      ]
+    },
+    "fileServed": {
+      "status": 200,
+      "type": "image/png"
+    },
+    "cleanup": [
+      {
+        "id": 1,
+        "deleteStatus": 200,
+        "refetchStatus": 404
+      },
+      {
+        "id": 2,
+        "deleteStatus": 200,
+        "refetchStatus": 404
+      }
+    ],
+    "finalThumbs": 2
+  },
+  "interactions": {}
+}

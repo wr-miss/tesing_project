@@ -1,0 +1,17 @@
+﻿=== services ===
+listening 5173 / listening 8000
+
+=== seed perf fixture ===
+project=2 requirement=8
+  scene 1 done
+  scene 2 done
+  scene 3 done
+  scene 4 done
+  scene 5 done
+  scene 6 done
+  scene 7 done
+  scene 8 done
+  scene 9 done
+  scene 10 done
+filled values on 42 cases
+EXIT=0

@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "interactions": {},
+  "screenshot": ".workbuddy/probe-results/shot-current.png"
+}

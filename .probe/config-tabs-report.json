@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "envRows": 0,
+    "envHasAdd": false,
+    "verPaneFound": false,
+    "verHasReqSelect": false,
+    "verRows": 0,
+    "verHasAdd": false
+  },
+  "interactions": {},
+  "screenshot": "config-tabs.png"
+}

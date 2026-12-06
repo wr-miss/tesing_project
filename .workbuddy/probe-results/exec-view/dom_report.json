@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "url": "http://localhost:5174/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "rowCount": 10,
+    "resultCellText": "通过",
+    "resultCellHTML": "<div class=\"ant-select ant-select-sm ant-select-outlined css-var-_r_0_ ant-select-css-var css-dev-only-do-not-override-u6izyw ant-select-single ant-select-show-arrow\" style=\"width: 92px;\"><div class=\"ant-select-content ant-select-content-has-value\" title=\"通过\"><span class=\"ant-tag ant-tag-filled ant-tag-success css-dev-only-do-not-override-u6izyw css-var-_r_0_\" style=\"margin-inline-end: 0px;\">通过</span><input id=\"_r_83_\" readonly=\"\" autocomplete=\"new-password\" class=\"ant-select-input\" role=\"combobox\" aria-expanded=\"false\" aria-haspopup=\"listbox\" aria-autocomplete=\"list\" type=\"text\" value=\"\"></div><div class=\"ant-select-suffix\"><span role=\"img\" aria-label=\"down\" class=\"anticon anticon-down\"><sv",
+    "classProbe": {
+      ".ant-select-selection-item": 0,
+      ".ant-select-selection-wrap": 0,
+      ".ant-select-selector": 0,
+      ".ant-select": 1,
+      ".ant-select-input": 1
+    },
+    "documentWideSelectionItem": 0
+  },
+  "interactions": {}
+}

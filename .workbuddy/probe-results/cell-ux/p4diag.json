@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "url": "http://localhost:5174/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "dropdownCount": 1,
+    "dropdowns": [
+      {
+        "cls": "ant-select-dropdown ant-slide-up-appear ant-slide-up-appear-prepare ant-slide-up css-var-_r_0_ ant-select-css-var css-dev-only-do-not-override-u6izyw ant-select-dropdown-placement-bottomLeft",
+        "display": "block",
+        "rect": {
+          "w": 143,
+          "h": 177,
+          "x": 750,
+          "y": 308
+        },
+        "hasClearRow": true
+      }
+    ],
+    "clearRowRect": {
+      "w": 135,
+      "h": 32,
+      "x": 754,
+      "y": 449
+    },
+    "clearRowDisplay": "flex",
+    "unscopedBtnRect": {
+      "w": 70,
+      "h": 19,
+      "x": 766,
+      "y": 455
+    },
+    "unscopedBtnDisplay": "flex",
+    "scopedBtnFound": true,
+    "scopedBtnRect": {
+      "w": 70,
+      "h": 19,
+      "x": 766,
+      "y": 455
+    }
+  },
+  "interactions": {}
+}

@@ -1,0 +1,76 @@
+{
+  "ok": true,
+  "url": "http://localhost:5174/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "title": "测试用例管理平台",
+    "segItems": [
+      "用例库",
+      "执行"
+    ],
+    "libraryVisible": true,
+    "execVisible": false
+  },
+  "interactions": {
+    "click": {
+      "selector": ".ant-segmented-item:last-child",
+      "x": 379,
+      "y": 30
+    }
+  },
+  "post": {
+    "execVisible": true,
+    "libraryTableGone": true,
+    "runCount": 1,
+    "activeRunTitle": "长辈版搜索功能问题修复 · V2.3.0 · 测试环境 · 第1轮",
+    "detailVisible": true,
+    "detailTitle": "长辈版搜索功能问题修复 · V2.3.0 · 测试环境 · 第1轮",
+    "rateValue": "50%",
+    "stats": [
+      {
+        "label": "用例",
+        "value": "10"
+      },
+      {
+        "label": "已测",
+        "value": "4"
+      },
+      {
+        "label": "通过",
+        "value": "2"
+      },
+      {
+        "label": "失败",
+        "value": "1"
+      },
+      {
+        "label": "阻塞",
+        "value": "1"
+      },
+      {
+        "label": "跳过",
+        "value": "0"
+      },
+      {
+        "label": "未测",
+        "value": "6"
+      }
+    ],
+    "ledgerRows": 10,
+    "resultEditors": 10,
+    "firstCode": "TC-0282",
+    "firstRowResult": null,
+    "firstRowRemark": "",
+    "failRowFound": true,
+    "failRowRemark": "",
+    "failRowResult": null,
+    "detailWidth": 812,
+    "tableWidth": 782,
+    "remarkColWidth": 212,
+    "rateIs50": true
+  },
+  "screenshot": "exec_view2.png"
+}

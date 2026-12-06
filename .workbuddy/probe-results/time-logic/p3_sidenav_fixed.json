@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "url": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": "{\"siderFound\":1,\"rects\":[{\"sel\":\".app-sider-scroll\",\"top\":125,\"bottom\":847,\"height\":722,\"text\":\"全部用例0分组 / 需求折叠全部未分组暂无需求新建分组新建需\"},{\"sel\":\".side-nav\",\"top\":125,\"bottom\":847,\"height\":722,\"text\":\"全部用例0分组 / 需求折叠全部未分组暂无需求新建分组新建需\"},{\"sel\":\".side-nav-top\",\"top\":125,\"bottom\":196,\"height\":71,\"text\":\"全部用例0分组 / 需求折叠全部\"},{\"sel\":\".side-nav-list\",\"top\":196,\"bottom\":746,\"height\":550,\"text\":\"未分组暂无需求\"},{\"sel\":\".side-nav-actions\",\"top\":754,\"bottom\":835,\"height\":81,\"text\":\"新建分组新建需求\"}],\"panels\":[{\"top\":196,\"text\":\"未分组\"}],\"window\":{\"h\":900,\"w\":1400}}",
+  "interactions": {},
+  "screenshot": "p3_sidenav_fixed.png"
+}

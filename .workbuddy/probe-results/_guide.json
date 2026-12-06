@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "column": "所属模块",
+    "dropdownVisible": true,
+    "text": "该字段暂无选项 去「表头设置」添加",
+    "cellScreenPos": {
+      "x": 421,
+      "y": 222
+    }
+  },
+  "screenshot": ".workbuddy/probe-results/guide.png"
+}

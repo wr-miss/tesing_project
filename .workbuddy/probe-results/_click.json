@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "interactions": {
+    "click": {
+      "selector": ".select-cell.is-editable",
+      "x": 813,
+      "y": 283
+    }
+  },
+  "post": {
+    "dropdownInDom": true,
+    "dropdownVisible": true,
+    "dropdownOpacity": "1",
+    "dropdownRect": {
+      "w": 143,
+      "h": 136
+    },
+    "dropdownClass": "ant-select-dropdown css-var-_r_0_ ant-select-css-var css-dev-only-do-not-override-u6izyw ant-select-dropdown-placement-bottomLeft",
+    "options": 4,
+    "optionLabels": [
+      "P0",
+      "P1",
+      "P2",
+      "P3"
+    ],
+    "editorMounted": false,
+    "guideText": "P0P1P0P1P2P3"
+  },
+  "screenshot": ".workbuddy/probe-results/click.png"
+}

@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "url": "http://localhost:5174/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "found": true,
+    "rowKey": "c-2",
+    "caseId": 2,
+    "thIdx": 8,
+    "before": "P0",
+    "clearBtnPresent": true,
+    "clearBtnText": "清空选择"
+  },
+  "interactions": {
+    "clickMiss": ".select-clear-row button"
+  },
+  "post": {
+    "priorityChipTotal": 4,
+    "anyPlaceholder": true,
+    "dropdownGone": false
+  },
+  "screenshot": "p4_cleared.png"
+}

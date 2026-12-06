@@ -1,0 +1,40 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "headers": [
+      "",
+      "",
+      "编号",
+      "场景 → 验证点 → 用例",
+      "前置条件",
+      "测试步骤",
+      "预期结果",
+      "测试数据",
+      "优先级",
+      "涉及端",
+      "涉及版本",
+      "测试结果",
+      "所属模块",
+      "更新人",
+      "更新时间",
+      "备注",
+      "创建人",
+      "创建时间",
+      "操作",
+      ""
+    ],
+    "stripCount": 302,
+    "addButtonCount": 302,
+    "thumbCount": 0,
+    "imageStates": [],
+    "scrolledLeft": 2054,
+    "attachHeaderIndex": 15,
+    "testDataHeaderIndex": 7
+  },
+  "screenshot": "_attach.png"
+}

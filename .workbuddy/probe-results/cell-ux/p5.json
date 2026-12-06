@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "url": "http://localhost:5174/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "found": true,
+    "caseId": 2,
+    "before": "P0",
+    "clearBtnText": "清空选择",
+    "clicked": true,
+    "after": "请选择",
+    "chipGone": true,
+    "placeholderShown": true,
+    "editorClosed": true
+  },
+  "interactions": {},
+  "screenshot": "p5_cleared.png"
+}

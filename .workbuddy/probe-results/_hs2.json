@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "interactions": {
+    "hover": {
+      "selector": ".select-cell.is-editable",
+      "x": 813,
+      "y": 283
+    }
+  },
+  "screenshot": ".workbuddy/probe-results/hover-select2.png"
+}

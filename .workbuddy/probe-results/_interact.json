@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "foundAttachCell": true,
+    "copyIconCount": 315,
+    "copyIconHasTitle": "复制整格",
+    "antdTooltipNodes": 0,
+    "editorOpened": true,
+    "editorTag": "input/textarea",
+    "uploadClickOpensEditor": false
+  }
+}

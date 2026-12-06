@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "projectSelected": "金阳光APP",
+    "configBtnExists": true,
+    "configModalOpen": true,
+    "envTabContent": false,
+    "versionTabActive": true,
+    "versionPane": false,
+    "overviewRows": 1,
+    "expandIconExists": true,
+    "innerRunRowFound": true,
+    "backToBatches": true,
+    "detailTitleShown": true,
+    "executorColumnGone": true,
+    "editModalOpen": true,
+    "editFormLabels": [
+      "负责人 *",
+      "执行端",
+      "说明",
+      "追加用例"
+    ],
+    "createModalOpen": true,
+    "createFormLabels": [
+      "需求 *",
+      "版本 *",
+      "环境 *",
+      "负责人 *",
+      "执行端",
+      "说明",
+      "执行用例"
+    ]
+  },
+  "interactions": {},
+  "screenshot": "exec-final.png"
+}

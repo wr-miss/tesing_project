@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "error": "case-table-body-host not found within 30s",
+    "waitTiming": {
+      "navigationStart": 0,
+      "firstPaint": null,
+      "firstContentfulPaint": null,
+      "appShell": null,
+      "sider": null,
+      "navRows": null,
+      "caseTableHost": null,
+      "tableRows8": null,
+      "longTasks": []
+    },
+    "bodyTextHead": "嗯… 无法访问此页面\n\nlocalhost 拒绝连接。\n\n请尝试：\n\n在 Web 上搜索 localhost\n检查连接\n检查代理和防火墙\nERR_CONNECTION_REFUSED\n刷新\nMicrosoft Edge"
+  },
+  "screenshot": "_virt3.png"
+}

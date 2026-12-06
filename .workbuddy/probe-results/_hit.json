@@ -1,0 +1,387 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "headerTexts": [
+      "",
+      "",
+      "编号",
+      "场景 → 验证点 → 用例",
+      "前置条件",
+      "测试步骤",
+      "预期结果",
+      "测试数据",
+      "优先级",
+      "涉及端",
+      "涉及版本",
+      "测试结果",
+      "所属模块",
+      "更新人",
+      "更新时间",
+      "备注",
+      "创建人",
+      "创建时间",
+      "操作",
+      ""
+    ],
+    "idxPriority": 8,
+    "idxPlatforms": 9,
+    "caseRowKey": "c-2",
+    "beforeScrollPriority": {
+      "column": "优先级",
+      "cellRect": {
+        "x": 1635,
+        "y": 222,
+        "w": 160,
+        "h": 237
+      },
+      "insideBodyViewport": false,
+      "bodyScrollLeft": 0,
+      "stack": null
+    },
+    "afterScrollPriority": {
+      "column": "优先级",
+      "cellRect": {
+        "x": 381,
+        "y": 222,
+        "w": 160,
+        "h": 237
+      },
+      "insideBodyViewport": true,
+      "bodyScrollLeft": 1254,
+      "stack": [
+        {
+          "tag": "SPAN",
+          "cls": "",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 389,
+            "y": 230,
+            "w": 143,
+            "h": 22
+          }
+        },
+        {
+          "tag": "DIV",
+          "cls": "copyable-cell",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 389,
+            "y": 230,
+            "w": 143,
+            "h": 22
+          }
+        },
+        {
+          "tag": "TD",
+          "cls": "ant-table-cell",
+          "z": "auto",
+          "pos": "relative",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 381,
+            "y": 222,
+            "w": 160,
+            "h": 237
+          }
+        },
+        {
+          "tag": "TABLE",
+          "cls": "",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": -993,
+            "y": 121,
+            "w": 3158,
+            "h": 26614
+          }
+        },
+        {
+          "tag": "DIV",
+          "cls": "ant-table-body",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 261,
+            "y": 121,
+            "w": 1119,
+            "h": 733
+          }
+        },
+        {
+          "tag": "DIV",
+          "cls": "ant-table-container",
+          "z": "auto",
+          "pos": "relative",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 260,
+            "y": 80,
+            "w": 1120,
+            "h": 774
+          }
+        },
+        {
+          "tag": "DIV",
+          "cls": "ant-table ant-table-small ant-table-bordered css-var-_r_0_ ant-table-css-var css-dev-only-do-not-override-u6iz",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 260,
+            "y": 80,
+            "w": 1120,
+            "h": 774
+          }
+        }
+      ]
+    },
+    "afterScrollPlatforms": {
+      "column": "涉及端",
+      "cellRect": {
+        "x": 541,
+        "y": 222,
+        "w": 160,
+        "h": 237
+      },
+      "insideBodyViewport": true,
+      "bodyScrollLeft": 1254,
+      "stack": [
+        {
+          "tag": "SPAN",
+          "cls": "",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 549,
+            "y": 230,
+            "w": 143,
+            "h": 22
+          }
+        },
+        {
+          "tag": "DIV",
+          "cls": "copyable-cell",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 549,
+            "y": 230,
+            "w": 143,
+            "h": 22
+          }
+        },
+        {
+          "tag": "TD",
+          "cls": "ant-table-cell",
+          "z": "auto",
+          "pos": "relative",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 541,
+            "y": 222,
+            "w": 160,
+            "h": 237
+          }
+        },
+        {
+          "tag": "TABLE",
+          "cls": "",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": -993,
+            "y": 121,
+            "w": 3158,
+            "h": 26614
+          }
+        },
+        {
+          "tag": "DIV",
+          "cls": "ant-table-body",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 261,
+            "y": 121,
+            "w": 1119,
+            "h": 733
+          }
+        },
+        {
+          "tag": "DIV",
+          "cls": "ant-table-container",
+          "z": "auto",
+          "pos": "relative",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 260,
+            "y": 80,
+            "w": 1120,
+            "h": 774
+          }
+        },
+        {
+          "tag": "DIV",
+          "cls": "ant-table ant-table-small ant-table-bordered css-var-_r_0_ ant-table-css-var css-dev-only-do-not-override-u6iz",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 260,
+            "y": 80,
+            "w": 1120,
+            "h": 774
+          }
+        }
+      ]
+    },
+    "checkboxStack": {
+      "rect": {
+        "x": 277,
+        "y": 233,
+        "w": 16,
+        "h": 16
+      },
+      "stack": [
+        {
+          "tag": "INPUT",
+          "cls": "ant-checkbox-input",
+          "z": "1",
+          "pos": "absolute",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 277,
+            "y": 233,
+            "w": 16,
+            "h": 16
+          }
+        },
+        {
+          "tag": "SPAN",
+          "cls": "ant-checkbox ant-wave-target css-dev-only-do-not-override-u6izyw",
+          "z": "auto",
+          "pos": "relative",
+          "pe": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 277,
+            "y": 233,
+            "w": 16,
+            "h": 16
+          }
+        },
+        {
+          "tag": "LABEL",
+          "cls": "ant-checkbox-wrapper css-var-_r_0_ ant-checkbox-css-var css-dev-only-do-not-override-u6izyw",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 277,
+            "y": 230,
+            "w": 16,
+            "h": 22
+          }
+        },
+        {
+          "tag": "TD",
+          "cls": "ant-table-cell ant-table-selection-column ant-table-cell-fix ant-table-cell-fix-start ant-table-cell-fix-start",
+          "z": "3",
+          "pos": "sticky",
+          "pe": "auto",
+          "bg": "rgb(255, 255, 255)",
+          "rect": {
+            "x": 261,
+            "y": 222,
+            "w": 48,
+            "h": 237
+          }
+        },
+        {
+          "tag": "SPAN",
+          "cls": "",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 169,
+            "y": 230,
+            "w": 203,
+            "h": 22
+          }
+        },
+        {
+          "tag": "DIV",
+          "cls": "copyable-cell",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 169,
+            "y": 230,
+            "w": 203,
+            "h": 22
+          }
+        },
+        {
+          "tag": "DIV",
+          "cls": "attach-cell",
+          "z": "auto",
+          "pos": "static",
+          "pe": "auto",
+          "bg": "rgba(0, 0, 0, 0)",
+          "rect": {
+            "x": 169,
+            "y": 230,
+            "w": 203,
+            "h": 66
+          }
+        }
+      ]
+    },
+    "opCell": {
+      "cls": "ant-table-cell ant-table-cell-fix ant-table-cell-fix-end ant-table-cell-fix-end-shadow ant-table-cell-fix-end-shadow-show",
+      "rect": {
+        "x": 1277,
+        "y": 222,
+        "w": 88,
+        "h": 237
+      }
+    }
+  },
+  "screenshot": ".workbuddy/probe-results/hit.png"
+}

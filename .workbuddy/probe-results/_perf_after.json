@@ -1,0 +1,132 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "startupTiming": {
+      "navigationStart": 0,
+      "firstPaint": null,
+      "firstContentfulPaint": null,
+      "appShell": 2854,
+      "sider": 2854,
+      "navRows": 3574,
+      "caseTableHost": 4825,
+      "tableRows8": 15357,
+      "longTasks": [
+        476,
+        880,
+        181,
+        357,
+        265,
+        500,
+        333,
+        150,
+        10187,
+        60,
+        63,
+        62
+      ]
+    },
+    "project": "",
+    "headerTitle": "示例项目 / 全部用例",
+    "rows": 196,
+    "cells": 3528,
+    "domNodesInHost": 14854,
+    "verticalScrollCandidates": [
+      {
+        "sel": "ant-table-body",
+        "scrollW": 2938,
+        "clientW": 1104,
+        "scrollH": 26583,
+        "clientH": 718,
+        "boxH": 733,
+        "canScrollY": true,
+        "canScrollX": true
+      },
+      {
+        "sel": "SPAN",
+        "scrollW": 168,
+        "clientW": 168,
+        "scrollH": 824,
+        "clientH": 220,
+        "boxH": 220,
+        "canScrollY": true,
+        "canScrollX": false
+      },
+      {
+        "sel": "SPAN",
+        "scrollW": 168,
+        "clientW": 168,
+        "scrollH": 390,
+        "clientH": 220,
+        "boxH": 220,
+        "canScrollY": true,
+        "canScrollX": false
+      }
+    ],
+    "horizontalScrollCandidates": [
+      {
+        "sel": "ant-table-header",
+        "scrollW": 2953,
+        "clientW": 1119,
+        "scrollH": 40,
+        "clientH": 40,
+        "boxH": 40,
+        "canScrollY": false,
+        "canScrollX": true
+      },
+      {
+        "sel": "ant-table-body",
+        "scrollW": 2938,
+        "clientW": 1104,
+        "scrollH": 26583,
+        "clientH": 718,
+        "boxH": 733,
+        "canScrollY": true,
+        "canScrollX": true
+      },
+      {
+        "sel": "ant-table-cell ant-table-selection-column ant-table-cell-fix ant-table-cell-fix-",
+        "scrollW": 77,
+        "clientW": 47,
+        "scrollH": 40,
+        "clientH": 39,
+        "boxH": 40,
+        "canScrollY": false,
+        "canScrollX": true
+      }
+    ],
+    "vertical": {
+      "steps": 40,
+      "renderedFrames": 40,
+      "wallMs": 856,
+      "fps": 46.7,
+      "msPerStep": 21.4,
+      "frames": 39,
+      "avg": 21.8,
+      "p50": 16.7,
+      "p95": 33.4,
+      "max": 33.4,
+      "over32ms": 12,
+      "over50ms": 0
+    },
+    "horizontal": {
+      "steps": 40,
+      "renderedFrames": 40,
+      "wallMs": 1263,
+      "fps": 31.7,
+      "msPerStep": 31.6,
+      "frames": 39,
+      "avg": 31.6,
+      "p50": 33.3,
+      "p95": 50.1,
+      "max": 83.3,
+      "over32ms": 30,
+      "over50ms": 2
+    }
+  },
+  "screenshot": "_after.png"
+}

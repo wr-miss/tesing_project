@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "caseRowKey": "c-2",
+    "steps": {
+      "openCell": true,
+      "emptyField": {
+        "dropdownAutoOpened": true,
+        "guideText": "该字段暂无选项 去「表头设置」添加",
+        "guideButtonFound": true
+      },
+      "guideClicked": true,
+      "afterGuide": {
+        "drawerFound": true,
+        "drawerOpen": true,
+        "drawerHeading": "表头设置 全平台共用固定 14 列；可排序、隐藏、编",
+        "editorClosed": true,
+        "drawerRows": 0
+      },
+      "drawerClosed": true,
+      "filledField": {
+        "selectAppeared": true,
+        "dropdownAutoOpened": false,
+        "optionCount": 0,
+        "hasGuide": false
+      }
+    }
+  },
+  "screenshot": ".workbuddy/probe-results/noopt2.png"
+}

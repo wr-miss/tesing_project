@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "dropdownFound": true,
+    "className": "ant-select-dropdown ant-slide-up-appear ant-slide-up-appear-prepare ant-slide-up css-var-_r_0_ ant-select-css-",
+    "rect": {
+      "x": 429,
+      "y": 265,
+      "w": 158,
+      "h": 69
+    },
+    "opacity": "0",
+    "visibility": "visible",
+    "display": "block",
+    "transform": "matrix(1, 0, 0, 1, 0, 0)",
+    "animationName": "none",
+    "inViewport": true,
+    "afterNeutralise": {
+      "opacity": "1",
+      "animationName": "none"
+    }
+  },
+  "screenshot": ".workbuddy/probe-results/guide3.png"
+}

@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "columns": [
+      {
+        "name": "涉及版本",
+        "idx": 10,
+        "foundRow": true,
+        "cellClass": "select-cell is-editable is-empty",
+        "cellText": "未设置选项",
+        "afterClick": {
+          "selectInCell": true,
+          "selectorCount": 0,
+          "searchInputCount": 0,
+          "activeElement": "ant-select-input",
+          "visibleDropdowns": 1,
+          "dropdownBody": "该字段暂无选项去「表头设置」添加 输入文字即可新增选项",
+          "cellHtml": "<div class=\"ant-select ant-select-outlined css-var-_r_0_ ant-select-css-var css-dev-only-do-not-override-u6izyw ant-select-focused ant-select-multiple ant-select-show-arrow ant-select-open ant-select-show-search\" style=\""
+        }
+      },
+      {
+        "name": "涉及端",
+        "idx": 9,
+        "foundRow": true,
+        "cellClass": "select-cell is-editable",
+        "cellText": "Web",
+        "afterClick": {
+          "selectInCell": true,
+          "selectorCount": 0,
+          "searchInputCount": 0,
+          "activeElement": "ant-select-input",
+          "visibleDropdowns": 1,
+          "dropdownBody": "WebiOSWebiOSAndroid 输入文字即可新增选项",
+          "cellHtml": "<div class=\"ant-select ant-select-outlined css-var-_r_0_ ant-select-css-var css-dev-only-do-not-override-u6izyw ant-select-focused ant-select-multiple ant-select-show-arrow ant-select-open ant-select-show-search\" style=\""
+        }
+      }
+    ]
+  },
+  "interactions": {}
+}

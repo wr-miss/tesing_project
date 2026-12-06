@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "dropdown": true,
+    "createButton": "新增选项「登录模块」",
+    "rect": {
+      "x": 750,
+      "y": 308,
+      "width": 174,
+      "height": 110,
+      "top": 308,
+      "right": 924,
+      "bottom": 418,
+      "left": 750
+    },
+    "opacity": "1"
+  },
+  "interactions": {},
+  "screenshot": ".workbuddy/probe-results/create-shot.png"
+}

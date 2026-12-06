@@ -1,0 +1,75 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "toolbarExists": false,
+    "rowCount": 195,
+    "rowKeys": [
+      "s-2",
+      "cp-2",
+      "c-2",
+      "c-3",
+      "c-4",
+      "c-5"
+    ],
+    "headerCheckbox": {
+      "disabled": false,
+      "checked": false
+    },
+    "caseRowKey": "c-2",
+    "caseRowClasses": "ant-table-row ant-table-row-level-0",
+    "selectionCell": {
+      "tag": "TD",
+      "className": "ant-table-cell ant-table-selection-column ant-table-cell-fix ant-table-cell-fix-start ant-table-cell-fix-start-shadow",
+      "pointerEvents": "auto",
+      "rect": {
+        "x": 261,
+        "y": 222,
+        "w": 48,
+        "h": 237
+      }
+    },
+    "checkbox": {
+      "disabled": false,
+      "checked": false,
+      "tag": "INPUT",
+      "className": "ant-checkbox-input",
+      "pointerEvents": "auto",
+      "rect": {
+        "x": 277,
+        "y": 233,
+        "w": 16,
+        "h": 16
+      }
+    },
+    "hitTestCentre": {
+      "cx": 285,
+      "cy": 241,
+      "topTag": "INPUT",
+      "topClass": "ant-checkbox-input",
+      "resolvesToThisCheckbox": true,
+      "chain": [
+        "INPUT.ant-checkbox-input",
+        "SPAN.ant-checkbox.ant-wave-target.css-dev-only-do-not-override-u6izyw",
+        "LABEL.ant-checkbox-wrapper.css-var-_r_0_.ant-checkbox-css-var",
+        "TD.ant-table-cell.ant-table-selection-column.ant-table-cell-fix",
+        "TR.ant-table-row.ant-table-row-level-0",
+        "TBODY.ant-table-tbody"
+      ]
+    },
+    "afterClick": {
+      "checked": true,
+      "rowClasses": "ant-table-row ant-table-row-level-0 ant-table-row-selected",
+      "selectedRowCount": 1,
+      "toolbarText": null
+    },
+    "selectCellsInBody": 0,
+    "rowCheckboxTotal": 195,
+    "rowCheckboxDisabled": 0
+  },
+  "screenshot": ".workbuddy/probe-results/sel.png"
+}

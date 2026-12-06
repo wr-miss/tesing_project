@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "drawerOpen": true,
+    "drawerRowCount": 14,
+    "fieldNames": [
+      "前置条件",
+      "测试步骤",
+      "预期结果",
+      "测试数据",
+      "优先级",
+      "涉及端",
+      "涉及版本",
+      "测试结果",
+      "所属模块",
+      "更新人",
+      "更新时间",
+      "备注",
+      "创建人",
+      "创建时间"
+    ],
+    "optionCells": [
+      "前置条件/text/—",
+      "测试步骤/text/—",
+      "预期结果/text/—",
+      "测试数据/text/—",
+      "优先级/single/编辑",
+      "涉及端/multi/编辑",
+      "涉及版本/multi/编辑",
+      "测试结果/single/编辑",
+      "所属模块/single/编辑",
+      "更新人/single/编辑",
+      "更新时间/system_datetime/—",
+      "备注/text/—",
+      "创建人/single/编辑",
+      "创建时间/system_datetime/—"
+    ],
+    "heading": "全平台共用固定 14 列；可排序、隐藏、编辑单/多选选项。不可新增或删除列类型。"
+  },
+  "screenshot": ".workbuddy/probe-results/drawer.png"
+}

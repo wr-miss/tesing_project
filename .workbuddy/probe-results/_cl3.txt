@@ -1,0 +1,31 @@
+﻿=== delete project temp files ===
+OK   _tsc.txt
+OK   _ab.txt
+OK   _headless.txt
+FAIL _fe_dev.log
+
+=== delete chromium profiles (keep screenshots) ===
+OK   C:\Users\ADMINI~1.DES\AppData\Local\Temp\wb_cr_1400
+OK   C:\Users\ADMINI~1.DES\AppData\Local\Temp\wb_cr_1000
+OK   dom
+OK   dom
+
+=== service liveness ===
+listening 5173 / listening 8000
+frontend HTTP 200
+
+=== screenshots kept ===
+C:\Users\ADMINI~1.DES\AppData\Local\Temp\wb_shot_1400.png bytes=65623
+C:\Users\ADMINI~1.DES\AppData\Local\Temp\wb_shot_1000.png bytes=44061
+
+=== project root ===
+.cursor
+.superpowers
+.workbuddy
+backend
+docs
+frontend
+cursor_product_description_updates.md
+README.md
+start-dev.ps1
+_fe_dev.log

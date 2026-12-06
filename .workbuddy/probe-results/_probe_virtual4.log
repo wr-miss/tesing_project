@@ -1,0 +1,156 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "startupTiming": {
+      "navigationStart": 0,
+      "firstPaint": null,
+      "firstContentfulPaint": null,
+      "appShell": 2824,
+      "sider": 2824,
+      "navRows": 3514,
+      "caseTableHost": 5509,
+      "tableRows8": 12862,
+      "longTasks": [
+        445,
+        743,
+        182,
+        345,
+        104,
+        125,
+        615,
+        498,
+        227,
+        2142,
+        76,
+        114,
+        124,
+        114,
+        166,
+        162,
+        239,
+        84,
+        485,
+        57,
+        94,
+        169,
+        55,
+        246,
+        163,
+        173,
+        113,
+        100,
+        322,
+        55,
+        203,
+        185,
+        120,
+        136,
+        214,
+        84
+      ]
+    },
+    "project": "",
+    "headerTitle": "示例项目 / 全部用例",
+    "rows": 6,
+    "cells": 114,
+    "domNodesInHost": 592,
+    "verticalScrollCandidates": [
+      {
+        "sel": "ant-table-tbody-virtual-holder",
+        "scrollW": 1119,
+        "clientW": 1119,
+        "scrollH": 10313,
+        "clientH": 733,
+        "boxH": 733,
+        "canScrollY": true,
+        "canScrollX": false
+      },
+      {
+        "sel": "SPAN",
+        "scrollW": 168,
+        "clientW": 168,
+        "scrollH": 304,
+        "clientH": 220,
+        "boxH": 220,
+        "canScrollY": true,
+        "canScrollX": false
+      },
+      {
+        "sel": "SPAN",
+        "scrollW": 168,
+        "clientW": 168,
+        "scrollH": 282,
+        "clientH": 220,
+        "boxH": 220,
+        "canScrollY": true,
+        "canScrollX": false
+      }
+    ],
+    "horizontalScrollCandidates": [
+      {
+        "sel": "ant-table-header",
+        "scrollW": 3158,
+        "clientW": 1119,
+        "scrollH": 40,
+        "clientH": 40,
+        "boxH": 40,
+        "canScrollY": false,
+        "canScrollX": true
+      },
+      {
+        "sel": "DIV",
+        "scrollW": 3158,
+        "clientW": 1119,
+        "scrollH": 10313,
+        "clientH": 10313,
+        "boxH": 10313,
+        "canScrollY": false,
+        "canScrollX": true
+      },
+      {
+        "sel": "ant-table-tbody-virtual-holder-inner",
+        "scrollW": 3158,
+        "clientW": 1119,
+        "scrollH": 916,
+        "clientH": 916,
+        "boxH": 916,
+        "canScrollY": false,
+        "canScrollX": true
+      }
+    ],
+    "vertical": {
+      "steps": 40,
+      "renderedFrames": 40,
+      "wallMs": 4454,
+      "fps": 9,
+      "msPerStep": 111.4,
+      "frames": 39,
+      "avg": 112,
+      "p50": 100,
+      "p95": 333.3,
+      "max": 499.9,
+      "over32ms": 32,
+      "over50ms": 24
+    },
+    "horizontal": {
+      "steps": 40,
+      "renderedFrames": 40,
+      "wallMs": 650,
+      "fps": 61.5,
+      "msPerStep": 16.3,
+      "frames": 39,
+      "avg": 16.7,
+      "p50": 16.7,
+      "p95": 16.7,
+      "max": 16.8,
+      "over32ms": 0,
+      "over50ms": 0
+    }
+  },
+  "screenshot": "_virt4.png"
+}

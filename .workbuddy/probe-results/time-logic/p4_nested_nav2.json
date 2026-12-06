@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "url": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "groupHeaders": [
+      "未分组",
+      "行情",
+      "支付业务",
+      "退款流程",
+      "对账中心"
+    ],
+    "nestedExists": true,
+    "nestedIndent": 14,
+    "reqRowHeight": 32,
+    "reqRowPadding": "4px",
+    "nestChildCount": 2,
+    "orderReqUnderNested": true,
+    "hasCollapseAllBtn": true
+  },
+  "interactions": {},
+  "screenshot": "p4_nested_nav2.png"
+}

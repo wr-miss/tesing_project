@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "baseline": {
+      "fieldId": 8,
+      "options": []
+    },
+    "colIndex": 12,
+    "rowKey": "c-2",
+    "opened": {
+      "dropdown": true,
+      "createFooter": true,
+      "hint": "输入文字即可新增选项",
+      "noOptionGuide": "该字段暂无选项去「表头设置」添加"
+    },
+    "hasSearchInput": true,
+    "afterType": {
+      "createButton": "新增选项「自动化冒烟」",
+      "visibleOptions": 0
+    },
+    "persisted": {
+      "options": [
+        "自动化冒烟"
+      ],
+      "addedToPool": true
+    },
+    "savedValue": "自动化冒烟",
+    "cellChip": "自动化冒烟",
+    "cellText": "自动化冒烟",
+    "editorClosed": true,
+    "secondCellOptions": [
+      "自动化冒烟"
+    ],
+    "restored": {
+      "options": [],
+      "matchesBaseline": true
+    },
+    "valueAfterRestore": null
+  },
+  "interactions": {}
+}

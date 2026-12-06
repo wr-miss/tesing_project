@@ -1,0 +1,133 @@
+{
+  "ok": true,
+  "url": "http://localhost:5173/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "startupTiming": {
+      "navigationStart": 0,
+      "firstPaint": null,
+      "firstContentfulPaint": null,
+      "appShell": 2299,
+      "sider": 2299,
+      "navRows": 3275,
+      "caseTableHost": 4084,
+      "tableRows8": 12834,
+      "longTasks": [
+        438,
+        725,
+        137,
+        279,
+        100,
+        473,
+        339,
+        162,
+        8250,
+        96,
+        139,
+        103,
+        76
+      ]
+    },
+    "project": "",
+    "headerTitle": "示例项目 / 全部用例",
+    "rows": 196,
+    "cells": 3724,
+    "domNodesInHost": 15639,
+    "verticalScrollCandidates": [
+      {
+        "sel": "ant-table-body",
+        "scrollW": 3158,
+        "clientW": 1104,
+        "scrollH": 26583,
+        "clientH": 718,
+        "boxH": 733,
+        "canScrollY": true,
+        "canScrollX": true
+      },
+      {
+        "sel": "SPAN",
+        "scrollW": 168,
+        "clientW": 168,
+        "scrollH": 824,
+        "clientH": 220,
+        "boxH": 220,
+        "canScrollY": true,
+        "canScrollX": false
+      },
+      {
+        "sel": "SPAN",
+        "scrollW": 168,
+        "clientW": 168,
+        "scrollH": 390,
+        "clientH": 220,
+        "boxH": 220,
+        "canScrollY": true,
+        "canScrollX": false
+      }
+    ],
+    "horizontalScrollCandidates": [
+      {
+        "sel": "ant-table-header",
+        "scrollW": 3173,
+        "clientW": 1119,
+        "scrollH": 40,
+        "clientH": 40,
+        "boxH": 40,
+        "canScrollY": false,
+        "canScrollX": true
+      },
+      {
+        "sel": "ant-table-body",
+        "scrollW": 3158,
+        "clientW": 1104,
+        "scrollH": 26583,
+        "clientH": 718,
+        "boxH": 733,
+        "canScrollY": true,
+        "canScrollX": true
+      },
+      {
+        "sel": "ant-table-cell ant-table-selection-column ant-table-cell-fix ant-table-cell-fix-",
+        "scrollW": 77,
+        "clientW": 47,
+        "scrollH": 40,
+        "clientH": 39,
+        "boxH": 40,
+        "canScrollY": false,
+        "canScrollX": true
+      }
+    ],
+    "vertical": {
+      "steps": 40,
+      "renderedFrames": 40,
+      "wallMs": 1519,
+      "fps": 26.3,
+      "msPerStep": 38,
+      "frames": 39,
+      "avg": 42.7,
+      "p50": 33.3,
+      "p95": 133.4,
+      "max": 216.6,
+      "over32ms": 33,
+      "over50ms": 4
+    },
+    "horizontal": {
+      "steps": 40,
+      "renderedFrames": 40,
+      "wallMs": 1385,
+      "fps": 28.9,
+      "msPerStep": 34.6,
+      "frames": 39,
+      "avg": 34.6,
+      "p50": 33.3,
+      "p95": 50.1,
+      "max": 116.6,
+      "over32ms": 33,
+      "over50ms": 3
+    }
+  },
+  "screenshot": "_light.png"
+}

@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "url": "http://127.0.0.1:5174/",
+  "viewport": {
+    "width": 1400,
+    "height": 900
+  },
+  "probe": {
+    "modalTitle": "新建执行批次",
+    "labels": [
+      "需求 *",
+      "版本 *",
+      "环境 *",
+      "负责人 *",
+      "说明",
+      "执行用例"
+    ]
+  },
+  "interactions": {},
+  "screenshot": "p5_exec_modal.png"
+}
