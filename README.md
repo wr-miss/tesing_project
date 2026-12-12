@@ -1,19 +1,20 @@
 # 测试用例管理平台
 
-根目录：`D:\test_projects-main`  
 当前版本：**v0.8.0**（已实现，待验收）
+
+在项目根目录操作即可，不依赖固定盘符。下面按 **Windows** 与 **macOS** 分开写前后端的安装和启动，任意一台电脑按对应小节做完即可打开页面。
 
 ## 目录
 
 | 路径 | 说明 |
 |------|------|
 | `backend/` | 后端（FastAPI + SQLite，端口 8000） |
-| `frontend/` | 前端（React + Vite + Ant Design） |
-| `start-dev.ps1` | **一键启动脚本**：起前后端、自动 seed、就绪后打印地址 |
+| `frontend/` | 前端（React + Vite + Ant Design，端口 5173） |
+| `start-dev.ps1` | Windows 一键启动（需先完成下方「首次安装」） |
 | `docs/产品介绍.md` | 产品定位与路线图 |
 | `docs/需求-v0.8-产品描述.md` | 最新已确认需求 |
 | `docs/使用说明.md` | 测试同学操作手册 |
-| `docs/技术文档.md` | 启动、接口与页面结构 |
+| `docs/技术文档.md` | 接口与页面结构 |
 | `docs/设计说明.md` | 信息架构与交互约定 |
 | `docs/验收与迭代记录.md` | 验收结论与迭代记录 |
 
@@ -25,44 +26,148 @@
 
 ## 环境要求
 
-| 组件 | 版本要求 | 说明 |
+| 组件 | 版本要求 | 用途 |
 |------|----------|------|
-| Python | 3.10 及以上（实测 3.13.14） | 后端 |
-| Node.js | **`^20.19.0 \|\| >=22.12.0`** | 前端；由 `vite@8` / `rolldown` 的 `engines` 决定 |
+| Python | 3.10 及以上 | 后端 |
+| Node.js | **`^20.19.0 \|\| >=22.12.0`** | 前端（`vite@8` / `rolldown` 的 `engines`） |
 
-> ⚠️ 用 Node 16 / 18 启动前端会失败：`SyntaxError: The requested module 'node:util' does not provide an export named 'styleText'`。
-> `util.styleText` 是 Node **20.12** 引入的 API，旧版本上不存在。
-> 升级方式：`winget install OpenJS.NodeJS.LTS`，装完**重开终端**让 PATH 生效。
+Node 16 / 18 启动前端会失败：`SyntaxError: The requested module 'node:util' does not provide an export named 'styleText'`（`util.styleText` 从 Node 20.12 起才有）。Node 21 也不在上述范围内。
 
-## 快速启动
+安装运行环境：
 
-**一键启动（推荐）**：
+| | Windows | macOS |
+|--|---------|--------|
+| Python | [python.org](https://www.python.org/downloads/) 安装 3.10+，勾选 **Add python.exe to PATH**。装完重开终端，执行 `python --version`。若提示找不到命令，改用 `py -3`。 | 终端执行 `python3 --version`。没有则安装 [python.org](https://www.python.org/downloads/) 的 macOS 安装包，或 `brew install python@3.12`。下文命令里的 `python3` 换成你本机可用的 `python` 亦可。 |
+| Node.js | `winget install OpenJS.NodeJS.LTS`，或从 [nodejs.org](https://nodejs.org/) 安装 22 LTS。装完**重开终端**，执行 `node --version`。 | 从 [nodejs.org](https://nodejs.org/) 安装 22 LTS，或 `brew install node@22`。装完新开终端，执行 `node --version`。 |
+
+日常使用开两个终端：一个跑后端，一个跑前端，窗口保持打开。先起后端，再起前端。库是本地 SQLite（`backend/data/app.db`），不用 Docker。
+
+从 v0.7 升级到本版：删除 `backend/data/app.db` 后按「首次安装」重新 seed。已是 v0.8 的库直接启动即可。
+
+---
+
+## Windows
+
+路径用反斜杠 `\`。命令在 **PowerShell** 或 **cmd** 里执行。把下面的 `cd` 换成你克隆下来的项目根目录。
+
+### 后端 · 首次安装
 
 ```powershell
-cd D:\test_projects-main
-powershell -ExecutionPolicy Bypass -File .\start-dev.ps1
-```
-
-脚本会自行检查虚拟环境与 `node_modules`、在缺库时执行 seed，然后拉起前后端并打印访问地址。
-
-**手动启动**：
-
-```bash
-# 后端（首次需装依赖 + seed；若从 v0.7 升级，请删除 backend/data/app.db 后重启）
-cd D:\test_projects-main\backend
+cd 项目根目录\backend
+python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe scripts\seed.py
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
 
-# 前端
-cd D:\test_projects-main\frontend
+`python` 不可用时，把上面三处 `python` 换成 `py -3`（创建虚拟环境那一行是 `py -3 -m venv .venv`）。
+
+### 后端 · 启动
+
+```powershell
+cd 项目根目录\backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+用 `python -m uvicorn`，不要直接跑 `.venv\Scripts\uvicorn.exe`：两者等价，模块形式在交互式终端和脚本里都稳定。
+
+看到 `Uvicorn running on http://127.0.0.1:8000` 后保持这个窗口。健康检查：http://127.0.0.1:8000/health ；接口文档：http://127.0.0.1:8000/docs 。
+
+### 前端 · 首次安装
+
+另开一个终端：
+
+```powershell
+cd 项目根目录\frontend
 npm install
+```
+
+### 前端 · 启动
+
+```powershell
+cd 项目根目录\frontend
 npm run dev
 ```
 
-> 后端统一用 `python -m uvicorn` 而非 `.venv\Scripts\uvicorn.exe`：两者等价，但模块形式在交互式终端与非交互式（脚本 / CI）环境下都稳定。
-> 首次全新部署需先建虚拟环境：在 `backend/` 下执行 `python -m venv .venv`（详见 `backend/README.md`）。
+终端会打印 `Local:` 地址，默认 http://127.0.0.1:5173/ 。5173 被占用时 Vite 会顺延，以终端打印的地址为准。浏览器打开该地址即可使用。
 
-前端默认 `5173`，占用则顺延；以终端 Local 为准。  
-接口文档：http://127.0.0.1:8000/docs  
-健康检查：http://127.0.0.1:8000/health
+### 一键启动（可选）
+
+首次安装（后端虚拟环境、`pip install`、前端 `npm install`）完成之后，可在项目根目录用脚本同时拉起前后端。缺 `backend/data/app.db` 时脚本会自动 seed。
+
+```powershell
+cd 项目根目录
+powershell -ExecutionPolicy Bypass -File .\start-dev.ps1
+```
+
+只在本机访问可加 `-Bind 127.0.0.1`。默认绑定 `0.0.0.0`，局域网其它机器也能打开（接口没有登录鉴权）。
+
+---
+
+## macOS
+
+路径用正斜杠 `/`。在 **zsh**（系统自带终端）里执行。不要粘贴 Windows 的 `.\.venv\Scripts\python.exe`：zsh 会把 `\` 当成转义，命令会被拼成找不到的文件名。
+
+### 后端 · 首次安装
+
+```bash
+cd 项目根目录/backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python scripts/seed.py
+```
+
+虚拟环境创建在 `backend/.venv`。`source .venv/bin/activate` 之后，这个终端里的 `python` / `pip` 就是该环境。
+
+### 后端 · 启动
+
+同一终端若已 `activate`，直接：
+
+```bash
+cd 项目根目录/backend
+source .venv/bin/activate
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+也可以不激活，直接用环境里的解释器：
+
+```bash
+cd 项目根目录/backend
+.venv/bin/python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+看到 `Uvicorn running on http://127.0.0.1:8000` 后保持这个窗口。健康检查：http://127.0.0.1:8000/health ；接口文档：http://127.0.0.1:8000/docs 。
+
+### 前端 · 首次安装
+
+另开一个终端（前端不使用 Python 虚拟环境）：
+
+```bash
+cd 项目根目录/frontend
+npm install
+```
+
+### 前端 · 启动
+
+```bash
+cd 项目根目录/frontend
+npm run dev
+```
+
+终端会打印 `Local:` 地址，默认 http://127.0.0.1:5173/ 。5173 被占用时 Vite 会顺延，以终端打印的地址为准。浏览器打开该地址即可使用。
+
+macOS 没有 `start-dev.ps1` 的对应脚本，按上面两个终端分别启动即可。
+
+---
+
+## 启动之后
+
+| 用途 | 地址 |
+|------|------|
+| 打开产品 | 前端终端里的 Local 地址（默认 http://127.0.0.1:5173/ ） |
+| 接口文档 | http://127.0.0.1:8000/docs |
+| 健康检查 | http://127.0.0.1:8000/health |
+
+前端把 `/api` 代理到本机 8000，所以页面和接口都在同一台电脑上时不用改配置。停服务：在对应终端按 `Ctrl+C`。
+
+下次使用不必重装依赖：Windows 再跑「后端 · 启动」和「前端 · 启动」（或一键脚本）；macOS 同样只跑两段启动命令。只有删过 `.venv` 或 `frontend/node_modules` 时才需要重做首次安装。
