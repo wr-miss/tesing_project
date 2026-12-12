@@ -17,13 +17,9 @@ export type ThemePref = {
   primary: string
 }
 
+/** 简约：固定一套品牌色，只提供浅色 / 深色切换 */
 export const THEME_PRESETS = [
-  { key: 'blue', name: '星蓝', primary: '#3D7BFF', accent: '#7A5AF8' },
-  { key: 'indigo', name: '靛紫', primary: '#6366F1', accent: '#A855F7' },
-  { key: 'teal', name: '青碧', primary: '#0FB5AE', accent: '#22C55E' },
-  { key: 'green', name: '翡翠', primary: '#16A34A', accent: '#0D9488' },
-  { key: 'sunset', name: '橙霞', primary: '#F57912', accent: '#F43F5E' },
-  { key: 'rose', name: '玫红', primary: '#EB2F96', accent: '#8B5CF6' },
+  { key: 'blue', name: '默认', primary: '#2563EB', accent: '#2563EB' },
 ] as const
 
 const STORAGE_KEY = 'tc-hub-theme'
@@ -74,7 +70,7 @@ export function buildAntdTheme(pref: ThemePref): ThemeConfig {
       colorPrimary: pref.primary,
       colorInfo: pref.primary,
       borderRadius: 8,
-      colorBgLayout: dark ? '#0d1119' : '#f5f7fb',
+      colorBgLayout: dark ? '#111318' : '#f4f5f7',
       colorText: dark ? '#e9edf7' : '#1f2533',
       colorBorderSecondary: dark ? '#232b3e' : '#eef0f5',
     },

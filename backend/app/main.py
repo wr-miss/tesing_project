@@ -2,14 +2,17 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.db import Base, SessionLocal, engine
+from app.auth_middleware import auth_middleware
 from app.routers import (
     attachments,
     audits,
+    auth,
     cases,
     columns,
     exports,
     groups,
     imports,
+    members,
     nodes,
     recycle,
     runs,
@@ -38,7 +41,10 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.middleware("http")(auth_middleware)
 
+app.include_router(auth.router)
+app.include_router(members.router)
 app.include_router(tree.router)
 app.include_router(groups.router)
 app.include_router(columns.router)

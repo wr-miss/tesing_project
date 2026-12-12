@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import zhCN from 'antd/locale/zh_CN'
 import {
   Layout,
   Select,
@@ -14,9 +15,6 @@ import {
   Space,
   Segmented,
   ConfigProvider,
-  Popover,
-  Switch,
-  Tooltip,
 } from 'antd'
 import {
   ImportOutlined,
@@ -30,30 +28,49 @@ import {
   MoreOutlined,
   AppstoreOutlined,
   BgColorsOutlined,
-  CheckOutlined,
+  UserOutlined,
+  TeamOutlined,
+  LogoutOutlined,
 } from '@ant-design/icons'
 import { api } from './api'
+import { useAuth } from './auth/AuthContext'
+import { LoginPage } from './components/LoginPage'
+import { ProfileModal, ProjectMembersModal } from './components/UserAccountModals'
 import type {
   ExportScope,
   FieldDef,
   Project,
   Requirement,
   RequirementTree,
+  ProjectNav,
   Selection,
 } from './types'
 import { SideNav } from './components/SideNav'
 import { CaseTable } from './components/CaseTable'
-import { ColumnSettings } from './components/ColumnSettings'
-import { AuditDrawer } from './components/AuditDrawer'
-import { ExcelPreviewModal } from './components/ExcelPreviewModal'
-import { ImportPreviewModal } from './components/ImportPreviewModal'
-import { ImportTargetModal } from './components/ImportTargetModal'
-import { RecycleDrawer } from './components/RecycleDrawer'
-import { ExecutionView } from './components/ExecutionView'
+const ExecutionView = lazy(() =>
+  import('./components/ExecutionView').then((m) => ({ default: m.ExecutionView })),
+)
+const ColumnSettings = lazy(() =>
+  import('./components/ColumnSettings').then((m) => ({ default: m.ColumnSettings })),
+)
+const AuditDrawer = lazy(() =>
+  import('./components/AuditDrawer').then((m) => ({ default: m.AuditDrawer })),
+)
+const ExcelPreviewModal = lazy(() =>
+  import('./components/ExcelPreviewModal').then((m) => ({ default: m.ExcelPreviewModal })),
+)
+const ImportPreviewModal = lazy(() =>
+  import('./components/ImportPreviewModal').then((m) => ({ default: m.ImportPreviewModal })),
+)
+const ImportTargetModal = lazy(() =>
+  import('./components/ImportTargetModal').then((m) => ({ default: m.ImportTargetModal })),
+)
+const RecycleDrawer = lazy(() =>
+  import('./components/RecycleDrawer').then((m) => ({ default: m.RecycleDrawer })),
+)
 import { EXPAND_DEPTH_LABEL, type ExpandDepth } from './utils/expandDepth'
 import { BrandLogo } from './components/BrandLogo'
 import {
-  THEME_PRESETS,
   loadThemePref,
   saveThemePref,
   applyDocumentTheme,
@@ -69,6 +86,10 @@ const SIDER_WIDTH = 240
 const SIDER_NARROW_QUERY = '(max-width: 1200px)'
 
 export default function App() {
+  const { user, booting: authBooting, logout } = useAuth()
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [membersOpen, setMembersOpen] = useState(false)
+
   // 全站主题：主色预设 + 深浅色。持久化在 localStorage，切换即时生效。
   const [themePref, setThemePref] = useState<ThemePref>(() => loadThemePref())
   const updateTheme = (next: ThemePref) => {
@@ -109,10 +130,18 @@ export default function App() {
   // 用一级切换分开，而不是塞进同一个页面的更多按钮里。
   const [mainView, setMainView] = useState<'library' | 'exec'>('library')
   const [requirements, setRequirements] = useState<Requirement[]>([])
+  const [projectNav, setProjectNav] = useState<ProjectNav | null>(null)
   // 执行库 → 用例库跳转定位：{caseId, sceneId, nonce}，nonce 保证重复跳转也触发
   const [focusCase, setFocusCase] = useState<{
     caseId: number
     sceneId?: number | null
+    checkpointId?: number | null
+    nonce: number
+  } | null>(null)
+  const [focusRowKey, setFocusRowKey] = useState<{
+    rowKey: string
+    sceneId?: number | null
+    checkpointId?: number | null
     nonce: number
   } | null>(null)
   // 滚动进度条不走 state：每帧写 DOM 即可。用 state 会让每个 scroll 事件都重渲染
@@ -205,60 +234,61 @@ export default function App() {
     void loadColumns().catch((e: Error) => message.error(e.message))
   }, [loadProjects, loadColumns])
 
-  // 执行视图需要「需求下拉」，但侧栏的 nav 只在 SideNav 内部维护。
-  // 这里单独取一份扁平的存活需求列表，切项目时刷新。
-  useEffect(() => {
+  const refreshProjectNav = useCallback(async () => {
     if (!selection.projectId) {
+      setProjectNav(null)
       setRequirements([])
-      return
+      return null
     }
-    let cancelled = false
-    void (async () => {
-      try {
-        const list = await api.listRequirements(selection.projectId!)
-        if (!cancelled) setRequirements(list)
-      } catch {
-        if (!cancelled) setRequirements([])
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [selection.projectId, sideNavKey])
+    const data = await api.getProjectNav(selection.projectId)
+    setProjectNav(data)
+    const pid = selection.projectId
+    const reqs: Requirement[] = [
+      ...data.groups.flatMap((g) =>
+        g.requirements.map((r) => ({ id: r.id, name: r.name, project_id: pid })),
+      ),
+      ...data.ungrouped.map((r) => ({ id: r.id, name: r.name, project_id: pid })),
+    ]
+    setRequirements(reqs)
+    return data
+  }, [selection.projectId])
 
-  // 进入项目后默认打开工作台（对齐常见用例平台：进项目即见用例，避免空旷）
+  useEffect(() => {
+    void refreshProjectNav().catch(() => {
+      setProjectNav(null)
+      setRequirements([])
+    })
+  }, [refreshProjectNav, sideNavKey])
+
+  // 进入项目后默认打开工作台（nav 只拉一次，侧栏与工作台共用）
   useEffect(() => {
     if (!selection.projectId) return
-    if (selection.view === 'allCases' || selection.requirementId) return
-    let cancelled = false
-    void (async () => {
-      try {
-        const nav = await api.getProjectNav(selection.projectId!)
-        if (cancelled) return
-        if (nav.totalCaseCount > 0) {
-          setSelection({ projectId: selection.projectId, view: 'allCases' })
-          return
-        }
-        const first =
-          nav.groups.flatMap((g) => g.requirements)[0] ?? nav.ungrouped[0]
-        if (first) {
-          setSelection({
-            projectId: selection.projectId,
-            requirementId: first.id,
-            view: 'requirement',
-          })
-        }
-      } catch {
-        /* ignore — 侧栏仍可点选 */
-      } finally {
-        // 无论是否命中需求/项目，初始化到此结束，避免长时间停在 loading
-        if (!cancelled) finishBootstrap()
-      }
-    })()
-    return () => {
-      cancelled = true
+    if (selection.view === 'allCases' || selection.requirementId) {
+      finishBootstrap()
+      return
     }
-  }, [selection.projectId, selection.view, selection.requirementId, finishBootstrap])
+    if (!projectNav) return
+    if (projectNav.totalCaseCount > 0) {
+      setSelection({ projectId: selection.projectId, view: 'allCases' })
+    } else {
+      const first =
+        projectNav.groups.flatMap((g) => g.requirements)[0] ?? projectNav.ungrouped[0]
+      if (first) {
+        setSelection({
+          projectId: selection.projectId,
+          requirementId: first.id,
+          view: 'requirement',
+        })
+      }
+    }
+    finishBootstrap()
+  }, [
+    selection.projectId,
+    selection.view,
+    selection.requirementId,
+    projectNav,
+    finishBootstrap,
+  ])
 
   const reloadWorkbench = useCallback(async () => {
     if (!isAllCases && !selection.requirementId) {
@@ -282,14 +312,14 @@ export default function App() {
         filterFieldId,
         filterValues: filterFieldId != null && filterValues.length ? filterValues : undefined,
       }
-      const t = isAllCases
-        ? await api.getProjectTree(selection.projectId!)
-        : await api.getTree(selection.requirementId!)
+      const treeP = isAllCases
+        ? api.getProjectTree(selection.projectId!)
+        : api.getTree(selection.requirementId!)
+      const listP = isAllCases
+        ? api.listProjectCases(selection.projectId!, listParams)
+        : api.listCases(selection.requirementId!, listParams)
+      const [t, listed] = await Promise.all([treeP, listP])
       setTree(t)
-      await loadColumns()
-      const listed = isAllCases
-        ? await api.listProjectCases(selection.projectId!, listParams)
-        : await api.listCases(selection.requirementId!, listParams)
       setTotal(listed.totalScenes ?? listed.total)
       setTotalCases(listed.totalCases ?? listed.items.length)
       setPageCaseIds(listed.items.map((i) => i.id))
@@ -320,7 +350,6 @@ export default function App() {
     sortOrder,
     filterFieldId,
     filterValues,
-    loadColumns,
   ])
 
   useEffect(() => {
@@ -385,7 +414,71 @@ export default function App() {
     [selection.projectId, pageSize],
   )
 
+  const revealInTable = useCallback(
+    async (opts: {
+      sceneId: number
+      checkpointId?: number
+      caseId?: number
+      rowKey?: string
+    }) => {
+      if (!selection.requirementId) return
+      let targetPage = 1
+      for (let p = 1; p <= 500; p++) {
+        try {
+          const listed = await api.listCases(selection.requirementId, { page: p, pageSize })
+          const ids = listed.pageSceneIds ?? []
+          if (ids.includes(opts.sceneId)) {
+            targetPage = p
+            break
+          }
+          const pageCount = listed.pageCount ?? Math.ceil((listed.total || 0) / pageSize)
+          if (p >= pageCount) break
+        } catch {
+          break
+        }
+      }
+      setPage(targetPage)
+      setExpandDepth('all')
+      if (opts.caseId != null) {
+        setFocusCase({
+          caseId: opts.caseId,
+          sceneId: opts.sceneId,
+          checkpointId: opts.checkpointId ?? null,
+          nonce: Date.now(),
+        })
+      } else if (opts.rowKey) {
+        setFocusRowKey({
+          rowKey: opts.rowKey,
+          sceneId: opts.sceneId,
+          checkpointId: opts.checkpointId ?? null,
+          nonce: Date.now(),
+        })
+      }
+    },
+    [selection.requirementId, pageSize],
+  )
+
   const currentProject = projects.find((p) => p.id === selection.projectId)
+  const canEdit = currentProject?.role === 'edit' || currentProject?.role === 'manage'
+  const canManage = currentProject?.role === 'manage'
+
+  if (authBooting) {
+    return (
+      <ConfigProvider locale={zhCN} theme={buildAntdTheme(themePref)}>
+        <div className="login-page">
+          <Spin size="large" />
+        </div>
+      </ConfigProvider>
+    )
+  }
+
+  if (!user) {
+    return (
+      <ConfigProvider locale={zhCN} theme={buildAntdTheme(themePref)}>
+        <LoginPage />
+      </ConfigProvider>
+    )
+  }
 
   const createProject = () => {
     let n = ''
@@ -453,7 +546,7 @@ export default function App() {
   }
 
   return (
-    <ConfigProvider theme={buildAntdTheme(themePref)}>
+    <ConfigProvider locale={zhCN} theme={buildAntdTheme(themePref)}>
     <Layout className="app-shell">
       <div className="scroll-progress-bar" role="presentation">
         <div className="scroll-progress-fill" ref={progressFillRef} />
@@ -496,18 +589,24 @@ export default function App() {
           <Dropdown
             menu={{
               items: [
-                { key: 'rename', label: '重命名', disabled: !selection.projectId, onClick: renameProject },
+                {
+                  key: 'members',
+                  label: '成员与权限',
+                  disabled: !canManage,
+                  onClick: () => setMembersOpen(true),
+                },
+                { key: 'rename', label: '重命名', disabled: !canManage, onClick: renameProject },
                 {
                   key: 'dup',
                   label: '复制项目',
-                  disabled: !selection.projectId,
+                  disabled: !canEdit,
                   onClick: () => void duplicateProject(),
                 },
                 {
                   key: 'del',
                   label: '删除到回收站',
                   danger: true,
-                  disabled: !selection.projectId,
+                  disabled: !canManage,
                   onClick: deleteProject,
                 },
               ],
@@ -519,6 +618,8 @@ export default function App() {
         <div className="app-sider-scroll">
           <SideNav
             projectId={selection.projectId}
+            nav={projectNav}
+            refreshNav={refreshProjectNav}
             selection={selection}
             onSelect={(s) => {
               setPage(1)
@@ -607,56 +708,39 @@ export default function App() {
                 </Button>
               </Dropdown>
             ) : null}
-            <Popover
-              trigger="click"
-              placement="bottomRight"
-              arrow={false}
-              content={
-                <div style={{ width: 210 }}>
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                    主题色
-                  </Typography.Text>
-                  <div className="theme-swatch-row">
-                    {THEME_PRESETS.map((p) => (
-                      <Tooltip key={p.key} title={p.name}>
-                        <button
-                          type="button"
-                          aria-label={p.name}
-                          className={
-                            'theme-swatch' + (themePref.primary === p.primary ? ' is-active' : '')
-                          }
-                          style={{
-                            background: `linear-gradient(135deg, ${p.primary}, ${p.accent})`,
-                          }}
-                          onClick={() => updateTheme({ ...themePref, primary: p.primary })}
-                        >
-                          {themePref.primary === p.primary ? <CheckOutlined /> : null}
-                        </button>
-                      </Tooltip>
-                    ))}
-                  </div>
-                  <Divider style={{ margin: '10px 0' }} />
-                  <div className="theme-mode-row">
-                    <Typography.Text>深色模式</Typography.Text>
-                    <Switch
-                      size="small"
-                      checked={themePref.mode === 'dark'}
-                      onChange={(v) =>
-                        updateTheme({ ...themePref, mode: v ? 'dark' : 'light' })
-                      }
-                    />
-                  </div>
-                </div>
+            <Button
+              size="small"
+              icon={<BgColorsOutlined />}
+              title={themePref.mode === 'dark' ? '切换浅色' : '切换深色'}
+              onClick={() =>
+                updateTheme({ ...themePref, mode: themePref.mode === 'dark' ? 'light' : 'dark' })
               }
-            >
-              <Button size="small" icon={<BgColorsOutlined />} title="主题外观" />
-            </Popover>
+            />
             <Button size="small" icon={<HistoryOutlined />} onClick={() => setAuditOpen(true)}>
-              编辑记录
+              变更记录
             </Button>
+            {canManage ? (
+              <Button size="small" icon={<TeamOutlined />} onClick={() => setMembersOpen(true)}>
+                成员
+              </Button>
+            ) : null}
+            <Dropdown
+              menu={{
+                items: [
+                  { key: 'u', label: `${user.displayName}（${user.login}）`, disabled: true },
+                  { key: 'profile', label: '修改用户名', onClick: () => setProfileOpen(true) },
+                  { type: 'divider' as const },
+                  { key: 'out', label: '退出登录', icon: <LogoutOutlined />, onClick: logout },
+                ],
+              }}
+            >
+              <Button size="small" icon={<UserOutlined />}>
+                {user.displayName}
+              </Button>
+            </Dropdown>
             {mainView === 'library' ? (
               <Dropdown
-              disabled={!workbenchActive}
+              disabled={!workbenchActive || !canEdit}
               menu={{
                 items: [
                   {
@@ -726,13 +810,21 @@ export default function App() {
           <div className="app-main-scroll">
             {mainView === 'exec' ? (
               selection.projectId ? (
-                <ExecutionView
-                  projectId={selection.projectId}
-                  requirements={requirements}
-                  fields={fields}
-                  onGoWorkbench={() => setMainView('library')}
-                  onGoToCase={jumpToCase}
-                />
+                <Suspense
+                  fallback={
+                    <div className="app-main-empty">
+                      <Spin />
+                    </div>
+                  }
+                >
+                  <ExecutionView
+                    projectId={selection.projectId}
+                    requirements={requirements}
+                    fields={fields}
+                    onGoWorkbench={() => setMainView('library')}
+                    onGoToCase={jumpToCase}
+                  />
+                </Suspense>
               ) : (
                 <div className="app-main-empty">
                   <div className="empty-state">
@@ -818,9 +910,16 @@ export default function App() {
                     onFilterChange={handleFilterChange}
                     onReload={handleReload}
                     onGoToPage={setPage}
-                    onOpenFields={handleOpenFields}
+                    onOpenFields={
+                      canManage
+                        ? handleOpenFields
+                        : () => message.warning('表头设置需要项目管理员权限')
+                    }
                     onSelectionChange={setExportScope}
                     focusCase={focusCase}
+                    focusRowKey={focusRowKey}
+                    onRevealInTable={revealInTable}
+                    readOnly={!canEdit}
                   />
                 </Spin>
               </div>
@@ -834,6 +933,7 @@ export default function App() {
                 block
                 className="app-main-footer-add"
                 icon={<PlusOutlined />}
+                disabled={!canEdit}
                 onClick={() => {
                   let name = ''
                   Modal.confirm({
@@ -852,12 +952,13 @@ export default function App() {
                         message.warning('请输入名称')
                         throw new Error('empty')
                       }
-                      await api.createScene(selection.requirementId!, n)
-                      message.success('已创建场景')
+                      const scene = await api.createScene(selection.requirementId!, n)
+                      message.success(`已创建场景 ${scene.code ?? ''}「${scene.name}」`)
                       await reloadWorkbench()
                       setSideNavKey((k) => k + 1)
-                      // 新建场景置顶，回到第 1 页即可看到
-                      if (page !== 1) setPage(1)
+                      setPage(1)
+                      setExpandDepth('all')
+                      void revealInTable({ sceneId: scene.id, rowKey: `s-${scene.id}` })
                     },
                   })
                 }}
@@ -901,71 +1002,109 @@ export default function App() {
         </Content>
       </Layout>
 
-      <ColumnSettings
-        open={fieldMgrOpen}
-        onClose={() => setFieldMgrOpen(false)}
-        onChanged={() => {
-          void loadColumns()
-          void reloadWorkbench()
-        }}
-      />
-      <AuditDrawer open={auditOpen} onClose={() => setAuditOpen(false)} />
-      <ExcelPreviewModal
-        open={previewOpen}
-        requirementId={isAllCases ? undefined : selection.requirementId}
-        projectId={isAllCases ? selection.projectId : undefined}
-        scope={
-          (exportScope.sceneIds?.length ||
-            exportScope.checkpointIds?.length ||
-            exportScope.caseIds?.length)
-            ? exportScope
-            : undefined
-        }
-        onClose={() => setPreviewOpen(false)}
-      />
-      {selection.projectId ? (
-        <ImportTargetModal
-          open={importTargetOpen}
-          projectId={selection.projectId}
-          onCancel={() => setImportTargetOpen(false)}
-          onPicked={(rid) => {
-            setImportTargetOpen(false)
-            void (async () => {
-              try {
-                const blob = await api.downloadImportTemplate(rid)
-                const url = URL.createObjectURL(blob)
-                const a = document.createElement('a')
-                a.href = url
-                a.download = 'case-import-template.xlsx'
-                a.click()
-                URL.revokeObjectURL(url)
-                message.success('模板已下载')
-              } catch (e) {
-                message.error(e instanceof Error ? e.message : '下载失败')
-              }
-            })()
-            setSideNavKey((k) => k + 1)
-          }}
-        />
+      {fieldMgrOpen ? (
+        <Suspense fallback={null}>
+          <ColumnSettings
+            open={fieldMgrOpen}
+            onClose={() => setFieldMgrOpen(false)}
+            onChanged={() => {
+              void loadColumns()
+              void reloadWorkbench()
+            }}
+          />
+        </Suspense>
       ) : null}
-      <ImportPreviewModal
-        open={importOpen}
+      {auditOpen ? (
+        <Suspense fallback={null}>
+          <AuditDrawer
+            open={auditOpen}
+            onClose={() => setAuditOpen(false)}
+            fields={fields}
+            scope={{
+              projectId: selection.projectId,
+              projectName: currentProject?.name,
+              requirementId: isAllCases ? undefined : selection.requirementId,
+              requirementName: tree?.requirement?.name,
+            }}
+          />
+        </Suspense>
+      ) : null}
+      {previewOpen ? (
+        <Suspense fallback={null}>
+          <ExcelPreviewModal
+            open={previewOpen}
+            requirementId={isAllCases ? undefined : selection.requirementId}
+            projectId={isAllCases ? selection.projectId : undefined}
+            scope={
+              (exportScope.sceneIds?.length ||
+                exportScope.checkpointIds?.length ||
+                exportScope.caseIds?.length)
+                ? exportScope
+                : undefined
+            }
+            onClose={() => setPreviewOpen(false)}
+          />
+        </Suspense>
+      ) : null}
+      {selection.projectId && importTargetOpen ? (
+        <Suspense fallback={null}>
+          <ImportTargetModal
+            open={importTargetOpen}
+            projectId={selection.projectId}
+            onCancel={() => setImportTargetOpen(false)}
+            onPicked={(rid) => {
+              setImportTargetOpen(false)
+              void (async () => {
+                try {
+                  const blob = await api.downloadImportTemplate(rid)
+                  const url = URL.createObjectURL(blob)
+                  const a = document.createElement('a')
+                  a.href = url
+                  a.download = 'case-import-template.xlsx'
+                  a.click()
+                  URL.revokeObjectURL(url)
+                  message.success('模板已下载')
+                } catch (e) {
+                  message.error(e instanceof Error ? e.message : '下载失败')
+                }
+              })()
+              setSideNavKey((k) => k + 1)
+            }}
+          />
+        </Suspense>
+      ) : null}
+      {importOpen ? (
+        <Suspense fallback={null}>
+          <ImportPreviewModal
+            open={importOpen}
+            projectId={selection.projectId}
+            requirementId={importRequirementId}
+            onClose={() => setImportOpen(false)}
+            onDone={() => {
+              void reloadWorkbench()
+              setSideNavKey((k) => k + 1)
+            }}
+          />
+        </Suspense>
+      ) : null}
+      {recycleOpen ? (
+        <Suspense fallback={null}>
+          <RecycleDrawer
+            open={recycleOpen}
+            onClose={() => setRecycleOpen(false)}
+            onChanged={() => {
+              void loadProjects()
+              void reloadWorkbench()
+              setSideNavKey((k) => k + 1)
+            }}
+          />
+        </Suspense>
+      ) : null}
+      <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <ProjectMembersModal
+        open={membersOpen}
         projectId={selection.projectId}
-        requirementId={importRequirementId}
-        onClose={() => setImportOpen(false)}
-        onDone={() => {
-          void reloadWorkbench()
-          setSideNavKey((k) => k + 1)
-        }}
-      />
-      <RecycleDrawer
-        open={recycleOpen}
-        onClose={() => setRecycleOpen(false)}
-        onChanged={() => {
-          void loadProjects()
-          void reloadWorkbench()
-          setSideNavKey((k) => k + 1)
-        }}
+        onClose={() => setMembersOpen(false)}
       />
     </Layout>
     </ConfigProvider>

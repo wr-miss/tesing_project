@@ -20,6 +20,9 @@ import type { NavGroup, NavRequirement, ProjectNav, Selection } from '../types'
 
 type Props = {
   projectId?: number
+  /** 由 App 统一拉取，避免与进项目逻辑重复请求 /nav */
+  nav: ProjectNav | null
+  refreshNav: () => Promise<ProjectNav | null>
   selection: Selection
   onSelect: (s: Selection) => void
   /** bump to force reload (e.g. after recycle / structural edits) */
@@ -51,8 +54,7 @@ function writeOpenKeys(projectId: number, keys: string[]): void {
   }
 }
 
-export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreateProject }: Props) {
-  const [nav, setNav] = useState<ProjectNav | null>(null)
+export function SideNav({ projectId, nav, refreshNav, selection, onSelect, reloadKey = 0, onCreateProject }: Props) {
   const [reqName, setReqName] = useState('')
   const [creatingReq, setCreatingReq] = useState(false)
   const [createReqGroupId, setCreateReqGroupId] = useState<number | null>(null)
@@ -72,31 +74,34 @@ export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreat
     [projectId],
   )
 
+  const applyOpenKeysForNav = useCallback(
+    (data: ProjectNav): string[] => {
+      if (!projectId) return []
+      const allKeys = [...data.groups.map((g) => `g-${g.id}`), 'ungrouped']
+      const saved = readOpenKeys(projectId)
+      if (saved) {
+        const valid = new Set(allKeys)
+        const applied = saved.filter((k) => valid.has(k))
+        persistOpenKeys(applied)
+        return applied
+      }
+      persistOpenKeys(allKeys)
+      return allKeys
+    },
+    [projectId, persistOpenKeys],
+  )
+
   /** 返回本次实际应用的展开集合，供调用方（如新建分组）继续追加 */
-  const load = useCallback(async (): Promise<string[]> => {
-    if (!projectId) {
-      setNav(null)
-      return []
-    }
-    const data = await api.getProjectNav(projectId)
-    setNav(data)
-    const allKeys = [...data.groups.map((g) => `g-${g.id}`), 'ungrouped']
-    const saved = readOpenKeys(projectId)
-    if (saved) {
-      // 沿用上次的展开 / 折叠状态；已删除的分组自动剔除
-      const valid = new Set(allKeys)
-      const applied = saved.filter((k) => valid.has(k))
-      persistOpenKeys(applied)
-      return applied
-    }
-    // 首次进入该项目：默认全部展开；之后由用户的一键折叠 / 单个折叠记住
-    persistOpenKeys(allKeys)
-    return allKeys
-  }, [projectId, persistOpenKeys])
+  const reloadNav = useCallback(async (): Promise<string[]> => {
+    const data = await refreshNav()
+    if (!data) return []
+    return applyOpenKeysForNav(data)
+  }, [refreshNav, applyOpenKeysForNav])
 
   useEffect(() => {
-    void load().catch((e: Error) => message.error(e.message))
-  }, [load, reloadKey])
+    if (!nav || !projectId) return
+    applyOpenKeysForNav(nav)
+  }, [nav, projectId, reloadKey, applyOpenKeysForNav])
 
   const allGroups = useMemo(() => nav?.groups ?? [], [nav])
   const groupById = useMemo(() => new Map(allGroups.map((g) => [g.id, g])), [allGroups])
@@ -147,7 +152,7 @@ export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreat
       setCreatingReq(false)
       setReqName('')
       setCreateReqGroupId(null)
-      await load()
+      await reloadNav()
       onSelect({ projectId, requirementId: r.id, view: 'requirement' })
       message.success('已创建需求')
     } catch (e) {
@@ -162,7 +167,7 @@ export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreat
       setCreatingGroup(false)
       setGroupName('')
       setCreateGroupParentId(null)
-      const current = await load()
+      const current = await reloadNav()
       // 只展开本次新建的分组（以及它的父组链，保证看得见），不动其它分组已有的折叠状态
       const chain: string[] = []
       let cur = created as { id: number; parentId?: number | null }
@@ -184,7 +189,7 @@ export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreat
     if (!projectId) return
     try {
       const created = await api.duplicateRequirement(r.id)
-      await load()
+      await reloadNav()
       onSelect({ projectId, requirementId: created.id, view: 'requirement' })
       message.success('已复制需求')
     } catch (e) {
@@ -200,7 +205,7 @@ export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreat
       okType: 'danger',
       onOk: async () => {
         await api.deleteRequirement(r.id)
-        await load()
+        await reloadNav()
         if (selection.requirementId === r.id) onSelect({ projectId, view: 'allCases' })
         message.success('已移入回收站')
       },
@@ -210,7 +215,7 @@ export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreat
   const moveReq = async (r: NavRequirement, groupId: number | null) => {
     try {
       await api.patchRequirement(r.id, { groupId })
-      await load()
+      await reloadNav()
       message.success(groupId == null ? '已移到未分组' : `已移入「${groupPath(groupId)}」`)
     } catch (e) {
       message.error(e instanceof Error ? e.message : '移动失败')
@@ -228,7 +233,7 @@ export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreat
       okType: 'danger',
       onOk: async () => {
         await api.deleteGroup(g.id)
-        await load()
+        await reloadNav()
         message.success('已删除分组')
       },
     })
@@ -353,7 +358,7 @@ export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreat
             domEvent.stopPropagation()
             void api
               .patchGroup(g.id, { parentId: null })
-              .then(load)
+              .then(reloadNav)
               .then(() => message.success('已移到顶级'))
               .catch((e: Error) => message.error(e.message))
           },
@@ -368,7 +373,7 @@ export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreat
                 domEvent.stopPropagation()
                 void api
                   .patchGroup(g.id, { parentId: x.id })
-                  .then(load)
+                  .then(reloadNav)
                   .then(() => message.success(`已移入「${groupPath(x.id)}」`))
                   .catch((e: Error) => message.error(e.message))
               },
@@ -653,7 +658,7 @@ export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreat
             await api.patchRequirement(renamingReq.id, { name: reqName.trim() })
             setRenamingReq(undefined)
             setReqName('')
-            await load()
+            await reloadNav()
             message.success('已更新')
           } catch (e) {
             message.error(e instanceof Error ? e.message : '更新失败')
@@ -709,7 +714,7 @@ export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreat
             await api.patchGroup(renamingGroup.id, { name: groupName.trim() })
             setRenamingGroup(undefined)
             setGroupName('')
-            await load()
+            await reloadNav()
             message.success('已更新')
           } catch (e) {
             message.error(e instanceof Error ? e.message : '更新失败')
@@ -731,7 +736,7 @@ export function SideNav({ projectId, selection, onSelect, reloadKey = 0, onCreat
               await api.patchGroup(renamingGroup.id, { name: groupName.trim() })
               setRenamingGroup(undefined)
               setGroupName('')
-              await load()
+              await reloadNav()
               message.success('已更新')
             } catch (e) {
               message.error(e instanceof Error ? e.message : '更新失败')

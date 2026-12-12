@@ -1,4 +1,6 @@
-export type Project = { id: number; name: string }
+export type ProjectRole = 'view' | 'edit' | 'manage'
+
+export type Project = { id: number; name: string; role?: ProjectRole }
 export type Requirement = { id: number; project_id: number; name: string }
 
 export type CaseItem = {

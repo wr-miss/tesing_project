@@ -4,8 +4,10 @@ from sqlalchemy.orm import Session
 
 from app.audit import write_audit
 from app.db import get_db
-from app.deps import actor
-from app.models import Case, Checkpoint, FieldDef, NodeFieldValue, Scene
+from app.deps import actor, require_user
+from app.models import Case, Checkpoint, FieldDef, NodeFieldValue, Scene, User
+from app.services.access import project_id_for_entity, require_role
+from app.services.attribution import stamp_updater
 from app.services.columns import ensure_global_columns
 from app.services.snapshots import bump_revision
 from app.unique import touch
@@ -38,18 +40,26 @@ def _touch(obj) -> None:
     touch(obj)
 
 
-@router.get("/nodes/{entityType}/{entityId}/values")
-def get_node_values(entityType: str, entityId: int, db: Session = Depends(get_db)):
-    _get_node(db, entityType, entityId)
+def _values_payload(db: Session, entity_type: str, entity_id: int) -> list[dict]:
     rows = (
         db.query(NodeFieldValue)
         .filter(
-            NodeFieldValue.entity_type == entityType,
-            NodeFieldValue.entity_id == entityId,
+            NodeFieldValue.entity_type == entity_type,
+            NodeFieldValue.entity_id == entity_id,
         )
         .all()
     )
     return [{"fieldId": r.field_id, "value": r.value} for r in rows]
+
+
+@router.get("/nodes/{entityType}/{entityId}/values")
+def get_node_values(
+    entityType: str, entityId: int, db: Session = Depends(get_db), user: User = Depends(require_user)
+):
+    pid = project_id_for_entity(db, entityType, entityId)
+    require_role(db, user, pid, "view")
+    _get_node(db, entityType, entityId)
+    return _values_payload(db, entityType, entityId)
 
 
 @router.put("/nodes/{entityType}/{entityId}/values")
@@ -59,7 +69,10 @@ def put_node_values(
     body: list[NodeValueIn],
     db: Session = Depends(get_db),
     who: str = Depends(actor),
+    user: User = Depends(require_user),
 ):
+    pid = project_id_for_entity(db, entityType, entityId)
+    require_role(db, user, pid, "edit")
     obj = _get_node(db, entityType, entityId)
     ensure_global_columns(db)
     before = {
@@ -103,6 +116,7 @@ def put_node_values(
         _touch(obj)
         if entityType == "case" and isinstance(obj, Case):
             bump_revision(obj)
+        stamp_updater(db, entityType, entityId, user.display_name)
     write_audit(
         db,
         entity_type=entityType,
@@ -113,4 +127,4 @@ def put_node_values(
         after={i.fieldId: i.value for i in body},
     )
     db.commit()
-    return get_node_values(entityType, entityId, db)
+    return _values_payload(db, entityType, entityId)

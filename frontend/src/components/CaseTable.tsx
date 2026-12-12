@@ -29,7 +29,6 @@ import {
   FilterOutlined,
   CaretUpOutlined,
   CaretDownOutlined,
-  InfoCircleOutlined,
 } from '@ant-design/icons'
 import type { ColumnsType } from 'antd/es/table'
 import type { TableProps } from 'antd'
@@ -105,7 +104,27 @@ type Props = {
     caseIds: number[]
   }) => void
   /** 从执行库跳转过来：定位并高亮这条用例（sceneId 用于展开所在场景） */
-  focusCase?: { caseId: number; sceneId?: number | null; nonce: number } | null
+  focusCase?: {
+    caseId: number
+    sceneId?: number | null
+    checkpointId?: number | null
+    nonce: number
+  } | null
+  /** 高亮场景 / 验证点等非用例行 */
+  focusRowKey?: {
+    rowKey: string
+    sceneId?: number | null
+    checkpointId?: number | null
+    nonce: number
+  } | null
+  onRevealInTable?: (opts: {
+    sceneId: number
+    checkpointId?: number
+    caseId?: number
+    rowKey?: string
+  }) => void | Promise<void>
+  /** 仅查看：禁止改单元格、批量操作等 */
+  readOnly?: boolean
 }
 
 function cycleSort(
@@ -863,7 +882,7 @@ export function CaseTable({
   tree,
   fields,
   page,
-  pageSize,
+  pageSize: _pageSize,
   pageCaseIds,
   pageSceneIds = [],
   expandDepth,
@@ -878,6 +897,9 @@ export function CaseTable({
   onOpenFields,
   onSelectionChange,
   focusCase,
+  focusRowKey,
+  onRevealInTable,
+  readOnly = false,
 }: Props) {
   const [valuesMap, setValuesMap] = useState<Record<string, Record<number, unknown>>>({})
   // saveValue 的身份必须稳定（多选会连着提交好几次），不能把 valuesMap 放进它的依赖里，
@@ -901,21 +923,43 @@ export function CaseTable({
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   // 从执行库跳转定位用例：展开目标场景（防手动折叠过）、滚动到行并闪烁高亮。
   // nonce 保证同一行再次跳转也能重新触发。
-  useEffect(() => {
-    if (!focusCase) return
-    if (focusCase.sceneId != null) {
-      setCollapsed((prev) => ({ ...prev, [`s-${focusCase.sceneId}`]: false }))
-    }
+
+  const flashDomRow = useCallback((rowKey: string) => {
     const timer = setTimeout(() => {
-      const el = document.querySelector(`[data-row-key="c-${focusCase.caseId}"]`)
+      const el = document.querySelector(`[data-row-key="${rowKey}"]`)
       if (el instanceof HTMLElement) {
         el.scrollIntoView({ block: 'center', behavior: 'smooth' })
         el.classList.add('row-flash')
         setTimeout(() => el.classList.remove('row-flash'), 2400)
       }
     }, 350)
+    return timer
+  }, [])
+
+  useEffect(() => {
+    if (!focusCase) return
+    if (focusCase.sceneId != null) {
+      setCollapsed((prev) => ({ ...prev, [`s-${focusCase.sceneId}`]: false }))
+    }
+    if (focusCase.checkpointId != null) {
+      setCollapsed((prev) => ({ ...prev, [`cp-${focusCase.checkpointId}`]: false }))
+    }
+    const timer = flashDomRow(`c-${focusCase.caseId}`)
     return () => clearTimeout(timer)
-  }, [focusCase])
+  }, [focusCase, flashDomRow])
+
+  useEffect(() => {
+    if (!focusRowKey) return
+    if (focusRowKey.sceneId != null) {
+      setCollapsed((prev) => ({ ...prev, [`s-${focusRowKey.sceneId}`]: false }))
+    }
+    if (focusRowKey.checkpointId != null) {
+      setCollapsed((prev) => ({ ...prev, [`cp-${focusRowKey.checkpointId}`]: false }))
+    }
+    const timer = flashDomRow(focusRowKey.rowKey)
+    return () => clearTimeout(timer)
+  }, [focusRowKey, flashDomRow])
+
   const [colWidths, setColWidths] = useState<Record<string, number>>({})
   const [selectedKeys, setSelectedKeys] = useState<React.Key[]>([])
   const [batchFieldOpen, setBatchFieldOpen] = useState(false)
@@ -1436,26 +1480,43 @@ export function CaseTable({
   const promptCreate = (
     title: string,
     onOk: (name: string) => Promise<number | void>,
-    opts?: { reveal?: 'top' | 'case' },
+    opts?: {
+      reveal?: 'top' | 'case' | 'checkpoint'
+      sceneId?: number
+      checkpointId?: number
+      parentSceneId?: number
+    },
   ) => {
     let name = ''
     Modal.confirm({
       title,
-      content: <Input placeholder="名称" onChange={(e) => { name = e.target.value }} />,
+      content: <Input placeholder="名称" autoFocus onChange={(e) => { name = e.target.value }} />,
       onOk: async () => {
-        if (!name.trim()) throw new Error('请输入名称')
-        const createdId = await onOk(name.trim())
-        const res = await onReload()
-        if (!res || pageSize <= 0) return
+        const trimmed = name.trim()
+        if (!trimmed) throw new Error('请输入名称')
+        const createdId = await onOk(trimmed)
+        await onReload()
         if (opts?.reveal === 'top') {
           if (page !== 1) onGoToPage(1)
           return
         }
-        if (opts?.reveal === 'case' && createdId != null && res.caseIds?.length) {
-          const idx = res.caseIds.indexOf(createdId)
-          if (idx >= 0) {
-            const p = Math.floor(idx / pageSize) + 1
-            if (p !== page) onGoToPage(p)
+        if (opts?.reveal === 'checkpoint' && typeof createdId === 'number' && opts.sceneId != null) {
+          if (onRevealInTable) {
+            await onRevealInTable({
+              sceneId: opts.sceneId,
+              rowKey: `cp-${createdId}`,
+              checkpointId: createdId,
+            })
+          }
+          return
+        }
+        if (opts?.reveal === 'case' && typeof createdId === 'number' && opts.sceneId != null) {
+          if (onRevealInTable) {
+            await onRevealInTable({
+              sceneId: opts.sceneId,
+              checkpointId: opts.checkpointId,
+              caseId: createdId,
+            })
           }
         }
       },
@@ -1490,9 +1551,10 @@ export function CaseTable({
           label: '添加验证点',
           onClick: () =>
             promptCreate('新建验证点', async (n) => {
-              await api.createCheckpoint(row.id, n)
-              message.success('已创建')
-            }, { reveal: 'top' }),
+              const cp = await api.createCheckpoint(row.id, n)
+              message.success(`已创建验证点「${cp.name}」`)
+              return cp.id
+            }, { reveal: 'checkpoint', sceneId: row.id }),
         },
         {
           key: 'dup',
@@ -1523,9 +1585,15 @@ export function CaseTable({
           onClick: () =>
             promptCreate('新建用例', async (n) => {
               const created = await api.createCase(row.id, n)
-              message.success('已创建')
+              message.success(
+                `已创建用例 ${created.code ?? ''}「${created.name}」`,
+              )
               return created.id
-            }, { reveal: 'case' }),
+            }, {
+              reveal: 'case',
+              sceneId: row.parentSceneId ?? undefined,
+              checkpointId: row.id,
+            }),
         },
         {
           key: 'dup',
@@ -1828,7 +1896,7 @@ export function CaseTable({
             <SelectCellDisplay
               values={Array.isArray(raw) ? raw.map(String) : raw ? [String(raw)] : []}
               optionCount={options.length}
-              editable={row.level === 'case'}
+              editable={row.level === 'case' && !readOnly}
               rowKey={row.key}
               fieldId={f.id}
               onEditCell={startEditCell}
@@ -1839,7 +1907,7 @@ export function CaseTable({
           body = (
             <CopyableCell
               text={val}
-              editable={row.level === 'case'}
+              editable={row.level === 'case' && !readOnly}
               multiline={isText}
               rowKey={row.key}
               fieldId={f.id}
@@ -2014,17 +2082,7 @@ export function CaseTable({
 
   return (
     <div className="case-table-wrap">
-      {/* 把「点哪里能编辑」直接写在界面上，而不是指望用户悬停去猜 */}
-      <div className="case-table-hint">
-        <InfoCircleOutlined />
-        <span>
-          单击任意<strong>用例行</strong>的单元格即可编辑（悬停会浮出铅笔图标）；
-          <strong>单/多选</strong>单元格点开即展开选项，下拉底部可<strong>清空选择</strong>，
-          选项的增删统一在<strong>「表头设置」</strong>里维护；
-          <strong>备注 / 测试数据</strong>点一下选中该格后，可把图片拖进来或按 Ctrl+V 粘贴。
-        </span>
-      </div>
-      {(selectedNodeCount > 0 || fields.length === 0) && (
+      {!readOnly && (selectedNodeCount > 0 || fields.length === 0) && (
         <Space className="case-table-toolbar" wrap>
           {selectedNodeCount > 0 && (
             <Button danger icon={<DeleteOutlined />} onClick={batchDelete}>

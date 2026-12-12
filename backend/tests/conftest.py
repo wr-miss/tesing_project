@@ -17,5 +17,15 @@ from app.services.schema import (  # noqa: E402
 drop_obsolete_asset_tables(engine)
 Base.metadata.drop_all(bind=engine)
 Base.metadata.create_all(bind=engine)
+
+from app.db import SessionLocal  # noqa: E402
+from app.services.columns import ensure_global_columns  # noqa: E402
+
+_db = SessionLocal()
+try:
+    ensure_global_columns(_db)
+    _db.commit()
+finally:
+    _db.close()
 ensure_requirement_groups_schema(engine)
 ensure_requirement_name_alive_unique(engine)

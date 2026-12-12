@@ -4,8 +4,9 @@ from sqlalchemy.orm import Session
 
 from app.audit import write_audit
 from app.db import get_db
-from app.deps import actor
-from app.models import Case, Checkpoint, Project, Requirement, RequirementGroup, Scene
+from app.deps import actor, require_user
+from app.models import Case, Checkpoint, Project, Requirement, RequirementGroup, Scene, User
+from app.services.access import require_role
 from app.schemas import GroupCreate, GroupPatch
 
 router = APIRouter()
@@ -84,8 +85,9 @@ def _check_parent(db: Session, project_id: int, parent_id: int | None, self_id: 
 
 
 @router.get("/projects/{id}/nav")
-def project_nav(id: int, db: Session = Depends(get_db)):
+def project_nav(id: int, db: Session = Depends(get_db), user: User = Depends(require_user)):
     _get(db, Project, id, "project")
+    require_role(db, user, id, "view")
     reqs = (
         db.query(Requirement)
         .filter(Requirement.project_id == id, Requirement.deleted_at.is_(None))
@@ -125,8 +127,11 @@ def project_nav(id: int, db: Session = Depends(get_db)):
 
 
 @router.post("/projects/{id}/groups", status_code=201)
-def create_group(id: int, body: GroupCreate, db: Session = Depends(get_db), who: str = Depends(actor)):
+def create_group(
+    id: int, body: GroupCreate, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     _get(db, Project, id, "project")
+    require_role(db, user, id, "edit")
     _check_parent(db, id, body.parentId, None)
     max_sort = (
         db.query(func.max(RequirementGroup.sort))
@@ -151,10 +156,13 @@ def create_group(id: int, body: GroupCreate, db: Session = Depends(get_db), who:
 
 
 @router.patch("/groups/{id}")
-def patch_group(id: int, body: GroupPatch, db: Session = Depends(get_db), who: str = Depends(actor)):
+def patch_group(
+    id: int, body: GroupPatch, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     obj = db.get(RequirementGroup, id)
     if not obj:
         raise HTTPException(404, "group not found")
+    require_role(db, user, obj.project_id, "edit")
     before = {"name": obj.name, "sort": obj.sort, "parentId": obj.parent_id}
     if body.name is not None:
         obj.name = body.name
@@ -179,10 +187,13 @@ def patch_group(id: int, body: GroupPatch, db: Session = Depends(get_db), who: s
 
 
 @router.delete("/groups/{id}")
-def delete_group(id: int, db: Session = Depends(get_db), who: str = Depends(actor)):
+def delete_group(
+    id: int, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     obj = db.get(RequirementGroup, id)
     if not obj:
         raise HTTPException(404, "group not found")
+    require_role(db, user, obj.project_id, "edit")
     write_audit(
         db,
         entity_type="requirement_group",

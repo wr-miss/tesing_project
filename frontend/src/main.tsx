@@ -1,17 +1,14 @@
-import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ConfigProvider, App as AntApp } from 'antd'
-import zhCN from 'antd/locale/zh_CN'
+import { App as AntApp } from 'antd'
 import App from './App'
-// 主题（主色预设 / 深浅色）在 App 内动态提供 —— 这里只留语言等全局静态配置
+import { AuthProvider } from './auth/AuthContext'
 import './index.css'
 
+// 开发环境不用 StrictMode：避免 effect 双跑导致首屏 API 打两遍、冷启动更慢。
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <ConfigProvider locale={zhCN}>
-      <AntApp>
-        <App />
-      </AntApp>
-    </ConfigProvider>
-  </StrictMode>,
+  <AntApp>
+    <AuthProvider>
+      <App />
+    </AuthProvider>
+  </AntApp>,
 )

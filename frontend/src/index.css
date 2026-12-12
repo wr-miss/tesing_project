@@ -4,15 +4,9 @@
   --brand-primary: #3d7bff;
   --brand-accent: #7a5af8;
   --brand-gradient: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%);
-  --app-bg: #eef1f8;
-  /* 画布：两团品牌色光晕 + 纵向微渐变。纯色铺满整屏会「白花花一片」没层次，
-     用固定附着（background-attachment: fixed）让所有嵌套容器共用同一张视口级渐变，
-     层层叠上去也不会出现接缝错位。品牌色用 color-mix 从变量派生 —— 换预设自动跟色。 */
-  --app-canvas:
-    radial-gradient(1150px 480px at 4% -12%, color-mix(in srgb, var(--brand-primary) 30%, transparent), transparent 60%),
-    radial-gradient(950px 440px at 102% -8%, color-mix(in srgb, var(--brand-accent) 24%, transparent), transparent 62%),
-    linear-gradient(180deg, #eef3fc 0%, #e7ecf7 54%, #f1f5fc 100%);
-  --sider-canvas: linear-gradient(180deg, #ffffff 0%, #f8faff 55%, #f2f6fd 100%);
+  --app-bg: #f4f5f7;
+  --app-canvas: #f4f5f7;
+  --sider-canvas: #ffffff;
   --app-border: #e8ecf5;
   --card-shadow: 0 1px 2px rgba(23, 37, 72, 0.04), 0 14px 34px -16px rgba(23, 37, 72, 0.2);
 
@@ -70,11 +64,8 @@
 /* ---------------- 深色模式（html[data-theme='dark']，由主题开关切换） ---------------- */
 [data-theme='dark'] {
   --app-bg: #0d1119;
-  --app-canvas:
-    radial-gradient(1150px 480px at 4% -12%, color-mix(in srgb, var(--brand-primary) 16%, transparent), transparent 60%),
-    radial-gradient(950px 440px at 102% -8%, color-mix(in srgb, var(--brand-accent) 13%, transparent), transparent 62%),
-    linear-gradient(180deg, #0e1320 0%, #101625 54%, #0e1421 100%);
-  --sider-canvas: linear-gradient(180deg, #141a28 0%, #121826 55%, #111726 100%);
+  --app-canvas: #111318;
+  --sider-canvas: #161920;
   --app-border: #232b3e;
   --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 34px -16px rgba(0, 0, 0, 0.55);
 
@@ -1285,29 +1276,6 @@ html, body, #root {
   color: var(--tag-case-text);
 }
 
-/* 表格上方的用法提示条：把「点哪里能编辑」直接写在界面上 */
-.case-table-hint {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 7px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--brand-tint-border);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--brand-primary) 7%, transparent), color-mix(in srgb, var(--brand-accent) 5%, transparent));
-  color: var(--text-body);
-  font-size: 12px;
-  line-height: 1.5;
-}
-.case-table-hint .anticon {
-  margin-top: 2px;
-  color: var(--brand-primary);
-}
-.case-table-hint strong {
-  color: var(--text-strong);
-  font-weight: 600;
-}
-
 /* ===========================================================================
    执行视图：左「批次列表」 + 右「台账」
    =========================================================================== */
@@ -1612,4 +1580,40 @@ tr.row-flash > td {
   padding: 14px;
   box-sizing: border-box;
   box-shadow: var(--card-shadow);
+}
+
+
+/* 变更记录（侧栏抽屉） */
+.audit-feed { display: flex; flex-direction: column; gap: 20px; }
+.audit-day-title { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.audit-day-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.audit-entry {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-3);
+  border: 1px solid var(--app-border);
+}
+.audit-entry-head { display: flex; gap: 8px; justify-content: space-between; align-items: flex-start; }
+.audit-entry-title { font-size: 13px; line-height: 1.45; flex: 1; }
+.audit-entry-time { font-size: 12px; white-space: nowrap; }
+.audit-entry-details {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-body);
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--app-bg, #f5f7fb);
+}
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  box-shadow: var(--card-shadow, 0 8px 24px rgba(0, 0, 0, 0.08));
 }

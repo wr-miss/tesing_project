@@ -41,8 +41,40 @@ type CaseListParams = {
   filterValues?: string[]
 }
 
+export type ProjectRole = 'view' | 'edit' | 'manage'
+
+export type AuthUser = { id: number; login: string; displayName: string }
+
+export type ProjectWithRole = Project & { role?: ProjectRole }
+
 export const api = {
-  listProjects: () => http.get<Project[]>('/projects').then((r) => r.data),
+  authRegister: (login: string, password: string, displayName?: string) =>
+    http
+      .post<{ accessToken: string; user: AuthUser }>('/auth/register', {
+        login,
+        password,
+        displayName,
+      })
+      .then((r) => r.data),
+  authLogin: (login: string, password: string) =>
+    http.post<{ accessToken: string; user: AuthUser }>('/auth/login', { login, password }).then((r) => r.data),
+  authMe: () => http.get<AuthUser>('/auth/me').then((r) => r.data),
+  authPatchMe: (displayName: string) =>
+    http.patch<AuthUser>('/auth/me', { displayName }).then((r) => r.data),
+
+  listProjects: () => http.get<ProjectWithRole[]>('/projects').then((r) => r.data),
+  getMyProjectRole: (projectId: number) =>
+    http.get<{ role: ProjectRole }>(`/projects/${projectId}/my-role`).then((r) => r.data),
+  listProjectMembers: (projectId: number) =>
+    http
+      .get<Array<{ userId: number; login: string; displayName: string; role: ProjectRole }>>(
+        `/projects/${projectId}/members`,
+      )
+      .then((r) => r.data),
+  upsertProjectMember: (projectId: number, login: string, role: ProjectRole) =>
+    http.put(`/projects/${projectId}/members`, { login, role }).then((r) => r.data),
+  removeProjectMember: (projectId: number, userId: number) =>
+    http.delete(`/projects/${projectId}/members/${userId}`).then((r) => r.data),
   createProject: (name: string) => http.post<Project>('/projects', { name }).then((r) => r.data),
   patchProject: (id: number, name: string) =>
     http.patch<Project>(`/projects/${id}`, { name }).then((r) => r.data),
@@ -156,8 +188,14 @@ export const api = {
   deleteAttachment: (id: number) =>
     http.delete<{ ok: boolean }>(`/attachments/${id}`).then((r) => r.data),
 
-  listAudits: (params: { entityType?: string; page?: number; pageSize?: number }) =>
-    http.get<PageResult<AuditLog>>('/audits', { params }).then((r) => r.data),
+  listAudits: (params: {
+    entityType?: string
+    entityId?: number
+    requirementId?: number
+    projectId?: number
+    page?: number
+    pageSize?: number
+  }) => http.get<PageResult<AuditLog>>('/audits', { params }).then((r) => r.data),
   clearAudits: (range: 'week' | 'month' | 'quarter' | 'all') =>
     http.delete<{ deleted: number }>('/audits', { params: { range } }).then((r) => r.data),
 

@@ -4,12 +4,21 @@ from sqlalchemy.orm import Session
 
 from app.audit import write_audit
 from app.db import get_db
-from app.deps import actor
-from app.models import Case, FieldDef, NodeFieldValue, Checkpoint, Project, Requirement, Scene
+from app.deps import actor, require_user
+from app.models import Case, FieldDef, NodeFieldValue, Checkpoint, Project, Requirement, Scene, User
+from app.services.access import (
+    project_id_for_case,
+    project_id_for_checkpoint,
+    project_id_for_requirement,
+    project_id_for_scene,
+    require_role,
+)
+from app.services.attribution import stamp_creator, stamp_updater
 from app.routers.nodes import NodeValueIn, put_node_values
 from app.schemas import CaseValueIn, NameIn, NamePatch
 from app.services.recycle import soft_delete_case, soft_delete_checkpoint, soft_delete_scene
 from app.services.snapshots import bump_revision
+from app.services.tree_data import build_project_tree, build_requirement_tree
 from app.unique import code_num, ensure_unique, iso_dt, next_case_code, next_scene_code, normalize_case_sort, normalize_requirement_sort, normalize_scene_sort, same_requirement, touch, touch_case
 
 router = APIRouter()
@@ -22,132 +31,32 @@ def _get(db, model, id_, name):
     return obj
 
 
-def _node_values(db: Session, entity_type: str, entity_id: int) -> list[dict]:
-    rows = (
-        db.query(NodeFieldValue)
-        .filter(
-            NodeFieldValue.entity_type == entity_type,
-            NodeFieldValue.entity_id == entity_id,
-        )
-        .all()
-    )
-    return [{"fieldId": v.field_id, "value": v.value} for v in rows]
+def _view_req(db: Session, user: User, requirement_id: int) -> None:
+    require_role(db, user, project_id_for_requirement(db, requirement_id), "view")
+
+
+def _edit_req(db: Session, user: User, requirement_id: int) -> None:
+    require_role(db, user, project_id_for_requirement(db, requirement_id), "edit")
+
+
+def _edit_scene(db: Session, user: User, scene_id: int) -> None:
+    require_role(db, user, project_id_for_scene(db, scene_id), "edit")
+
+
+def _edit_checkpoint(db: Session, user: User, checkpoint_id: int) -> None:
+    require_role(db, user, project_id_for_checkpoint(db, checkpoint_id), "edit")
+
+
+def _edit_case(db: Session, user: User, case_id: int) -> None:
+    require_role(db, user, project_id_for_case(db, case_id), "edit")
 
 
 def _tree(db: Session, requirement_id: int):
-    req = _get(db, Requirement, requirement_id, "requirement")
-    scenes = db.query(Scene).filter(Scene.requirement_id == requirement_id, Scene.deleted_at.is_(None)).order_by(Scene.sort, Scene.id).all()
-    out = []
-    for s in scenes:
-        cps = db.query(Checkpoint).filter(Checkpoint.scene_id == s.id, Checkpoint.deleted_at.is_(None)).order_by(Checkpoint.sort, Checkpoint.id).all()
-        cp_out = []
-        for cp in cps:
-            cases = db.query(Case).filter(Case.checkpoint_id == cp.id, Case.deleted_at.is_(None)).order_by(Case.sort, Case.id).all()
-            cp_out.append(
-                {
-                    "id": cp.id,
-                    "name": cp.name,
-                    "sort": cp.sort,
-                    "createdAt": iso_dt(getattr(cp, "created_at", None)),
-                    "updatedAt": iso_dt(getattr(cp, "updated_at", None)),
-                    "values": _node_values(db, "checkpoint", cp.id),
-                    "cases": [
-                        {
-                            "id": c.id,
-                            "code": c.code,
-                            "name": c.name,
-                            "sort": c.sort,
-                            "createdAt": iso_dt(getattr(c, "created_at", None)),
-                            "updatedAt": iso_dt(getattr(c, "updated_at", None)),
-                            "values": _node_values(db, "case", c.id),
-                        }
-                        for c in cases
-                    ],
-                }
-            )
-        out.append(
-            {
-                "id": s.id,
-                "code": s.code,
-                "name": s.name,
-                "sort": s.sort,
-                "createdAt": iso_dt(getattr(s, "created_at", None)),
-                "updatedAt": iso_dt(getattr(s, "updated_at", None)),
-                "values": _node_values(db, "scene", s.id),
-                "checkpoints": cp_out,
-            }
-        )
-    return {"requirement": {"id": req.id, "name": req.name}, "scenes": out}
+    return build_requirement_tree(db, requirement_id)
 
 
 def _project_tree(db: Session, project_id: int):
-    _get(db, Project, project_id, "project")
-    reqs = (
-        db.query(Requirement)
-        .filter(Requirement.project_id == project_id, Requirement.deleted_at.is_(None))
-        .order_by(Requirement.id)
-        .all()
-    )
-    out = []
-    for req in reqs:
-        scenes = (
-            db.query(Scene)
-            .filter(Scene.requirement_id == req.id, Scene.deleted_at.is_(None))
-            .order_by(Scene.sort, Scene.id)
-            .all()
-        )
-        for s in scenes:
-            cps = (
-                db.query(Checkpoint)
-                .filter(Checkpoint.scene_id == s.id, Checkpoint.deleted_at.is_(None))
-                .order_by(Checkpoint.sort, Checkpoint.id)
-                .all()
-            )
-            cp_out = []
-            for cp in cps:
-                cases = (
-                    db.query(Case)
-                    .filter(Case.checkpoint_id == cp.id, Case.deleted_at.is_(None))
-                    .order_by(Case.sort, Case.id)
-                    .all()
-                )
-                cp_out.append(
-                    {
-                        "id": cp.id,
-                        "name": cp.name,
-                        "sort": cp.sort,
-                        "createdAt": iso_dt(getattr(cp, "created_at", None)),
-                        "updatedAt": iso_dt(getattr(cp, "updated_at", None)),
-                        "values": _node_values(db, "checkpoint", cp.id),
-                        "cases": [
-                            {
-                                "id": c.id,
-                                "code": c.code,
-                                "name": c.name,
-                                "sort": c.sort,
-                                "createdAt": iso_dt(getattr(c, "created_at", None)),
-                                "updatedAt": iso_dt(getattr(c, "updated_at", None)),
-                                "values": _node_values(db, "case", c.id),
-                            }
-                            for c in cases
-                        ],
-                    }
-                )
-            out.append(
-                {
-                    "id": s.id,
-                    "code": s.code,
-                    "name": s.name,
-                    "sort": s.sort,
-                    "requirementId": req.id,
-                    "requirementName": req.name,
-                    "createdAt": iso_dt(getattr(s, "created_at", None)),
-                    "updatedAt": iso_dt(getattr(s, "updated_at", None)),
-                    "values": _node_values(db, "scene", s.id),
-                    "checkpoints": cp_out,
-                }
-            )
-    return {"requirement": {"id": project_id, "name": "全部用例"}, "scenes": out}
+    return build_project_tree(db, project_id)
 
 
 def _list_cases_rows(
@@ -328,31 +237,24 @@ def _list_cases_rows(
 
 
 @router.get("/requirements/{id}/tree")
-def requirement_tree(id: int, db: Session = Depends(get_db)):
-    _get(db, Requirement, id, "requirement")
-    normalize_requirement_sort(db, id)
-    db.commit()
+def requirement_tree(id: int, db: Session = Depends(get_db), user: User = Depends(require_user)):
+    """只读构建树；sort 归一化在写操作后完成，避免每次打开都写库。"""
+    require_role(db, user, project_id_for_requirement(db, id), "view")
     return _tree(db, id)
 
 
 @router.get("/projects/{id}/tree")
-def project_tree(id: int, db: Session = Depends(get_db)):
-    _get(db, Project, id, "project")
-    reqs = (
-        db.query(Requirement)
-        .filter(Requirement.project_id == id, Requirement.deleted_at.is_(None))
-        .order_by(Requirement.id)
-        .all()
-    )
-    for req in reqs:
-        normalize_requirement_sort(db, req.id)
-    db.commit()
+def project_tree(id: int, db: Session = Depends(get_db), user: User = Depends(require_user)):
+    require_role(db, user, id, "view")
     return _project_tree(db, id)
 
 
 @router.post("/requirements/{id}/scenes", status_code=201)
-def create_scene(id: int, body: NameIn, db: Session = Depends(get_db), who: str = Depends(actor)):
+def create_scene(
+    id: int, body: NameIn, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     _get(db, Requirement, id, "requirement")
+    _edit_req(db, user, id)
     ensure_unique(db, Scene, Scene.requirement_id == id, Scene.name == body.name, message="同一需求下场景名称不可重复")
     min_sort = db.query(Scene.sort).filter(Scene.requirement_id == id, Scene.deleted_at.is_(None)).order_by(Scene.sort.asc()).limit(1).scalar()
     obj = Scene(
@@ -381,8 +283,10 @@ def list_cases(
     filterFieldId: int | None = Query(None),
     filterValues: list[str] | None = Query(None),
     db: Session = Depends(get_db),
+    user: User = Depends(require_user),
 ):
     _get(db, Requirement, id, "requirement")
+    _view_req(db, user, id)
     return _list_cases_rows(
         db,
         requirement_id=id,
@@ -408,8 +312,10 @@ def list_project_cases(
     filterFieldId: int | None = Query(None),
     filterValues: list[str] | None = Query(None),
     db: Session = Depends(get_db),
+    user: User = Depends(require_user),
 ):
     _get(db, Project, id, "project")
+    require_role(db, user, id, "view")
     return _list_cases_rows(
         db,
         project_id=id,
@@ -425,8 +331,11 @@ def list_project_cases(
 
 
 @router.patch("/scenes/{id}")
-def patch_scene(id: int, body: NamePatch, db: Session = Depends(get_db), who: str = Depends(actor)):
+def patch_scene(
+    id: int, body: NamePatch, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     obj = _get(db, Scene, id, "scene")
+    _edit_scene(db, user, id)
     before = {"name": obj.name}
     if body.name is not None:
         ensure_unique(db, Scene, Scene.requirement_id == obj.requirement_id, Scene.name == body.name, message="同一需求下场景名称不可重复", exclude_id=obj.id)
@@ -441,8 +350,11 @@ def patch_scene(id: int, body: NamePatch, db: Session = Depends(get_db), who: st
 
 
 @router.delete("/scenes/{id}")
-def delete_scene(id: int, db: Session = Depends(get_db), who: str = Depends(actor)):
+def delete_scene(
+    id: int, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     obj = _get(db, Scene, id, "scene")
+    _edit_scene(db, user, id)
     rid = obj.requirement_id
     write_audit(db, entity_type="scene", entity_id=obj.id, action="delete", actor=who, before={"name": obj.name, "code": obj.code})
     soft_delete_scene(db, obj)
@@ -453,8 +365,11 @@ def delete_scene(id: int, db: Session = Depends(get_db), who: str = Depends(acto
 
 
 @router.post("/scenes/{id}/checkpoints", status_code=201)
-def create_checkpoint(id: int, body: NameIn, db: Session = Depends(get_db), who: str = Depends(actor)):
+def create_checkpoint(
+    id: int, body: NameIn, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     _get(db, Scene, id, "scene")
+    _edit_scene(db, user, id)
     ensure_unique(db, Checkpoint, Checkpoint.scene_id == id, Checkpoint.name == body.name, message="同一场景下验证点名称不可重复")
     min_sort = db.query(Checkpoint.sort).filter(Checkpoint.scene_id == id, Checkpoint.deleted_at.is_(None)).order_by(Checkpoint.sort.asc()).limit(1).scalar()
     obj = Checkpoint(scene_id=id, name=body.name, sort=(min_sort if min_sort is not None else 0) - 1)
@@ -471,8 +386,15 @@ def create_checkpoint(id: int, body: NameIn, db: Session = Depends(get_db), who:
 
 
 @router.patch("/checkpoints/{id}")
-def patch_checkpoint(id: int, db: Session = Depends(get_db), body: NamePatch = None, who: str = Depends(actor)):
+def patch_checkpoint(
+    id: int,
+    db: Session = Depends(get_db),
+    body: NamePatch = None,
+    who: str = Depends(actor),
+    user: User = Depends(require_user),
+):
     obj = _get(db, Checkpoint, id, "checkpoint")
+    _edit_checkpoint(db, user, id)
     before = {"name": obj.name}
     if body and body.name is not None:
         ensure_unique(db, Checkpoint, Checkpoint.scene_id == obj.scene_id, Checkpoint.name == body.name, message="同一场景下验证点名称不可重复", exclude_id=obj.id)
@@ -486,8 +408,11 @@ def patch_checkpoint(id: int, db: Session = Depends(get_db), body: NamePatch = N
 
 
 @router.delete("/checkpoints/{id}")
-def delete_checkpoint(id: int, db: Session = Depends(get_db), who: str = Depends(actor)):
+def delete_checkpoint(
+    id: int, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     obj = _get(db, Checkpoint, id, "checkpoint")
+    _edit_checkpoint(db, user, id)
     rid = same_requirement(db, checkpoint_id=obj.id)
     write_audit(db, entity_type="checkpoint", entity_id=obj.id, action="delete", actor=who, before={"name": obj.name})
     soft_delete_checkpoint(db, obj)
@@ -498,8 +423,11 @@ def delete_checkpoint(id: int, db: Session = Depends(get_db), who: str = Depends
 
 
 @router.post("/checkpoints/{id}/cases", status_code=201)
-def create_case(id: int, body: NameIn, db: Session = Depends(get_db), who: str = Depends(actor)):
+def create_case(
+    id: int, body: NameIn, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     cp = _get(db, Checkpoint, id, "checkpoint")
+    _edit_checkpoint(db, user, id)
     ensure_unique(db, Case, Case.checkpoint_id == id, Case.name == body.name, message="同一验证点下用例名称不可重复")
     scene = db.get(Scene, cp.scene_id)
     min_sort = db.query(Case.sort).filter(Case.checkpoint_id == id, Case.deleted_at.is_(None)).order_by(Case.sort.asc()).limit(1).scalar()
@@ -511,6 +439,7 @@ def create_case(id: int, body: NameIn, db: Session = Depends(get_db), who: str =
     )
     db.add(obj)
     db.flush()
+    stamp_creator(db, "case", obj.id, user.display_name)
     normalize_case_sort(db, scene.requirement_id)
     write_audit(db, entity_type="case", entity_id=obj.id, action="create", actor=who, after={"name": obj.name, "code": obj.code})
     db.commit()
@@ -519,8 +448,11 @@ def create_case(id: int, body: NameIn, db: Session = Depends(get_db), who: str =
 
 
 @router.patch("/cases/{id}")
-def patch_case(id: int, body: NamePatch, db: Session = Depends(get_db), who: str = Depends(actor)):
+def patch_case(
+    id: int, body: NamePatch, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     obj = _get(db, Case, id, "case")
+    _edit_case(db, user, id)
     before = {"name": obj.name}
     if body.name is not None:
         ensure_unique(db, Case, Case.checkpoint_id == obj.checkpoint_id, Case.name == body.name, message="同一验证点下用例名称不可重复", exclude_id=obj.id)
@@ -529,6 +461,7 @@ def patch_case(id: int, body: NamePatch, db: Session = Depends(get_db), who: str
             bump_revision(obj)
             # 与 revision 同一判据：名字原地保存不该刷「更新时间」
             touch_case(obj)
+            stamp_updater(db, "case", id, user.display_name)
     write_audit(db, entity_type="case", entity_id=obj.id, action="update", actor=who, before=before, after={"name": obj.name})
     db.commit()
     db.refresh(obj)
@@ -536,8 +469,11 @@ def patch_case(id: int, body: NamePatch, db: Session = Depends(get_db), who: str
 
 
 @router.delete("/cases/{id}")
-def delete_case(id: int, db: Session = Depends(get_db), who: str = Depends(actor)):
+def delete_case(
+    id: int, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     obj = _get(db, Case, id, "case")
+    _edit_case(db, user, id)
     rid = same_requirement(db, case_id=obj.id)
     write_audit(db, entity_type="case", entity_id=obj.id, action="delete", actor=who, before={"name": obj.name})
     soft_delete_case(db, obj)
@@ -548,14 +484,21 @@ def delete_case(id: int, db: Session = Depends(get_db), who: str = Depends(actor
 
 
 @router.get("/cases/{id}/values")
-def get_values(id: int, db: Session = Depends(get_db)):
+def get_values(id: int, db: Session = Depends(get_db), user: User = Depends(require_user)):
     _get(db, Case, id, "case")
+    require_role(db, user, project_id_for_case(db, id), "view")
     rows = db.query(NodeFieldValue).filter(NodeFieldValue.entity_type == "case", NodeFieldValue.entity_id == id).all()
     return [{"fieldId": r.field_id, "value": r.value} for r in rows]
 
 
 @router.put("/cases/{id}/values")
-def put_values(id: int, body: list[CaseValueIn], db: Session = Depends(get_db), who: str = Depends(actor)):
+def put_values(
+    id: int,
+    body: list[CaseValueIn],
+    db: Session = Depends(get_db),
+    who: str = Depends(actor),
+    user: User = Depends(require_user),
+):
     """用例字段值（旧路径）。
 
     与 `PUT /nodes/case/{id}/values` 是同一件事，这里**直接委托**过去。
@@ -565,7 +508,7 @@ def put_values(id: int, body: list[CaseValueIn], db: Session = Depends(get_db), 
     """
     _get(db, Case, id, "case")
     payload = [NodeValueIn(fieldId=i.fieldId, value=i.value) for i in body]
-    return put_node_values("case", id, payload, db, who)
+    return put_node_values("case", id, payload, db, who, user)
 
 
 SELECT_FIELD_TYPES = ("single", "multi", "single_select", "multi_select")
@@ -588,7 +531,7 @@ def _normalize_select_value(field_type: str, value):
 
 
 @router.put("/cases/batch-values")
-def batch_values(body: dict, db: Session = Depends(get_db), who: str = Depends(actor)):
+def batch_values(body: dict, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)):
     """把选中的用例统一更新为某个单/多选字段的选项值；value 为 null 表示清空该字段。"""
     field_id = body.get("fieldId") or body.get("field_id")
     if not field_id:
@@ -614,6 +557,11 @@ def batch_values(body: dict, db: Session = Depends(get_db), who: str = Depends(a
     for case_id in case_ids:
         case = db.get(Case, case_id)
         if not case or case.deleted_at:
+            skipped += 1
+            continue
+        try:
+            _edit_case(db, user, case_id)
+        except HTTPException:
             skipped += 1
             continue
         row = (
@@ -643,6 +591,7 @@ def batch_values(body: dict, db: Session = Depends(get_db), who: str = Depends(a
         if before_value != value:
             touch_case(case)
             bump_revision(case)
+            stamp_updater(db, "case", case_id, user.display_name)
         write_audit(
             db,
             entity_type="case",
@@ -658,8 +607,11 @@ def batch_values(body: dict, db: Session = Depends(get_db), who: str = Depends(a
 
 
 @router.post("/cases/{id}/duplicate", status_code=201)
-def duplicate_case(id: int, db: Session = Depends(get_db), who: str = Depends(actor)):
+def duplicate_case(
+    id: int, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     src = _get(db, Case, id, "case")
+    _edit_case(db, user, id)
     name = f"{src.name} (副本)"
     n = 2
     while db.query(Case).filter(Case.checkpoint_id == src.checkpoint_id, Case.name == name, Case.deleted_at.is_(None)).first():
@@ -672,6 +624,8 @@ def duplicate_case(id: int, db: Session = Depends(get_db), who: str = Depends(ac
     db.flush()
     for v in db.query(NodeFieldValue).filter(NodeFieldValue.entity_type == "case", NodeFieldValue.entity_id == src.id):
         db.add(NodeFieldValue(entity_type="case", entity_id=copy.id, field_id=v.field_id, value=v.value))
+    stamp_creator(db, "case", copy.id, user.display_name)
+    stamp_updater(db, "case", copy.id, user.display_name)
     write_audit(db, entity_type="case", entity_id=copy.id, action="duplicate", actor=who, after={"from": src.id})
     db.commit()
     db.refresh(copy)
@@ -679,13 +633,17 @@ def duplicate_case(id: int, db: Session = Depends(get_db), who: str = Depends(ac
 
 
 @router.post("/cases/batch-delete")
-def batch_delete_cases(body: dict, db: Session = Depends(get_db), who: str = Depends(actor)):
+def batch_delete_cases(body: dict, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)):
     ids = body.get("caseIds") or body.get("case_ids") or []
     req_ids = set()
     deleted = 0
     for cid in ids:
         obj = db.get(Case, cid)
         if not obj:
+            continue
+        try:
+            _edit_case(db, user, cid)
+        except HTTPException:
             continue
         rid = same_requirement(db, case_id=cid)
         if rid:
@@ -702,8 +660,11 @@ def batch_delete_cases(body: dict, db: Session = Depends(get_db), who: str = Dep
 
 
 @router.post("/scenes/{id}/duplicate", status_code=201)
-def duplicate_scene(id: int, db: Session = Depends(get_db), who: str = Depends(actor)):
+def duplicate_scene(
+    id: int, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     src = _get(db, Scene, id, "scene")
+    _edit_scene(db, user, id)
     name = f"{src.name} (副本)"
     n = 2
     while db.query(Scene).filter(Scene.requirement_id == src.requirement_id, Scene.name == name, Scene.deleted_at.is_(None)).first():
@@ -743,8 +704,11 @@ def duplicate_scene(id: int, db: Session = Depends(get_db), who: str = Depends(a
 
 
 @router.post("/checkpoints/{id}/duplicate", status_code=201)
-def duplicate_checkpoint(id: int, db: Session = Depends(get_db), who: str = Depends(actor)):
+def duplicate_checkpoint(
+    id: int, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     src = _get(db, Checkpoint, id, "checkpoint")
+    _edit_checkpoint(db, user, id)
     scene = db.get(Scene, src.scene_id)
     name = f"{src.name} (副本)"
     n = 2
@@ -769,8 +733,11 @@ def duplicate_checkpoint(id: int, db: Session = Depends(get_db), who: str = Depe
 
 
 @router.put("/requirements/{id}/scenes/order")
-def order_scenes(id: int, body: list[dict], db: Session = Depends(get_db), who: str = Depends(actor)):
+def order_scenes(
+    id: int, body: list[dict], db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     _get(db, Requirement, id, "requirement")
+    _edit_req(db, user, id)
     for i, item in enumerate(body):
         obj = db.get(Scene, item.get("id"))
         if obj and obj.requirement_id == id and obj.deleted_at is None:
@@ -783,8 +750,11 @@ def order_scenes(id: int, body: list[dict], db: Session = Depends(get_db), who: 
 
 
 @router.put("/scenes/{id}/checkpoints/order")
-def order_checkpoints(id: int, body: list[dict], db: Session = Depends(get_db), who: str = Depends(actor)):
+def order_checkpoints(
+    id: int, body: list[dict], db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     scene = _get(db, Scene, id, "scene")
+    _edit_scene(db, user, id)
     for i, item in enumerate(body):
         obj = db.get(Checkpoint, item.get("id"))
         target_scene = item.get("sceneId") or item.get("scene_id") or id
@@ -800,8 +770,11 @@ def order_checkpoints(id: int, body: list[dict], db: Session = Depends(get_db), 
 
 
 @router.put("/checkpoints/{id}/cases/order")
-def order_cases(id: int, body: list[dict], db: Session = Depends(get_db), who: str = Depends(actor)):
+def order_cases(
+    id: int, body: list[dict], db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     cp = _get(db, Checkpoint, id, "checkpoint")
+    _edit_checkpoint(db, user, id)
     rid = same_requirement(db, checkpoint_id=id)
     for i, item in enumerate(body):
         obj = db.get(Case, item.get("id"))
@@ -820,7 +793,9 @@ def order_cases(id: int, body: list[dict], db: Session = Depends(get_db), who: s
 
 
 @router.post("/requirements/{id}/cases/renumber")
-def renumber(id: int, db: Session = Depends(get_db), who: str = Depends(actor)):
+def renumber(
+    id: int, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
+):
     """**只重排位置（sort），不再改写编号。**
 
     这个端点从前会把该需求下所有用例的 code 按树序重写一遍 —— `TC-001`
@@ -830,6 +805,7 @@ def renumber(id: int, db: Session = Depends(get_db), who: str = Depends(actor)):
     路径名保持不变：改名会让旧调用方 404，而它现在的语义已经无害。
     """
     _get(db, Requirement, id, "requirement")
+    _edit_req(db, user, id)
     counts = normalize_requirement_sort(db, id)
     write_audit(
         db,
@@ -844,7 +820,7 @@ def renumber(id: int, db: Session = Depends(get_db), who: str = Depends(actor)):
 
 
 @router.post("/tree/batch-recycle")
-def batch_recycle(body: dict, db: Session = Depends(get_db), who: str = Depends(actor)):
+def batch_recycle(body: dict, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)):
     """Recycle exactly the listed nodes. Never infers/deletes a parent that was not listed."""
     scene_ids = {int(x) for x in (body.get("sceneIds") or body.get("scene_ids") or [])}
     cp_ids = {int(x) for x in (body.get("checkpointIds") or body.get("checkpoint_ids") or [])}
@@ -854,6 +830,7 @@ def batch_recycle(body: dict, db: Session = Depends(get_db), who: str = Depends(
         obj = db.get(Scene, sid)
         if not obj or obj.deleted_at:
             continue
+        _edit_scene(db, user, sid)
         rids.add(obj.requirement_id)
         write_audit(db, entity_type="scene", entity_id=sid, action="delete", actor=who, before={"name": obj.name})
         soft_delete_scene(db, obj)
@@ -863,6 +840,7 @@ def batch_recycle(body: dict, db: Session = Depends(get_db), who: str = Depends(
             continue
         if obj.scene_id in scene_ids:
             continue
+        _edit_checkpoint(db, user, cid)
         rid = same_requirement(db, checkpoint_id=cid)
         if rid:
             rids.add(rid)
@@ -875,6 +853,7 @@ def batch_recycle(body: dict, db: Session = Depends(get_db), who: str = Depends(
         cp = db.get(Checkpoint, obj.checkpoint_id)
         if cp and (cp.id in cp_ids or cp.scene_id in scene_ids):
             continue
+        _edit_case(db, user, kid)
         rid = same_requirement(db, case_id=kid)
         if rid:
             rids.add(rid)

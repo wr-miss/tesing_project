@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{BASE_DIR / 'data' / 'app.db'}"
     app_host: str = "0.0.0.0"
     app_port: int = 8000
+    jwt_secret: str = "change-me-in-production"
+    jwt_expire_hours: int = 168
 
 
 settings = Settings()

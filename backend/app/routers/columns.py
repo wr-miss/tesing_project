@@ -3,7 +3,9 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import FieldDef, NodeFieldValue
+from app.deps import require_user
+from app.models import FieldDef, NodeFieldValue, User
+from app.services.access import require_any_manage
 from app.services.columns import FIXED_KEYS, ensure_global_columns
 
 router = APIRouter()
@@ -69,7 +71,10 @@ def get_column_settings(db: Session = Depends(get_db)):
 
 
 @router.patch("/column-settings")
-def patch_column_settings(body: ColumnSettingsPatch, db: Session = Depends(get_db)):
+def patch_column_settings(
+    body: ColumnSettingsPatch, db: Session = Depends(get_db), user: User = Depends(require_user)
+):
+    require_any_manage(db, user)
     ensure_global_columns(db)
     if body.order:
         for item in body.order:

@@ -19,7 +19,72 @@ from app.main import app
 
 client = TestClient(app)
 
+
+def _ensure_auth():
+    reg = client.post(
+        "/auth/register",
+        json={"login": "pytest", "password": "pytest12", "displayName": "测试员"},
+    )
+    if reg.status_code == 201:
+        token = reg.json()["accessToken"]
+    else:
+        token = client.post("/auth/login", json={"login": "pytest", "password": "pytest12"}).json()["accessToken"]
+    client.headers["Authorization"] = f"Bearer {token}"
+
+
+_ensure_auth()
+
 _seq = 0
+
+
+def test_project_membership_is_per_project():
+    from fastapi.testclient import TestClient
+
+    admin = TestClient(app)
+    reg = admin.post(
+        "/auth/register",
+        json={"login": "admin_scope", "password": "pytest12", "displayName": "Admin"},
+    )
+    if reg.status_code != 201:
+        admin.post("/auth/login", json={"login": "admin_scope", "password": "pytest12"})
+    token_a = admin.post("/auth/login", json={"login": "admin_scope", "password": "pytest12"}).json()[
+        "accessToken"
+    ]
+    admin.headers["Authorization"] = f"Bearer {token_a}"
+    p1 = admin.post("/projects", json={"name": "ScopeP1"}).json()
+    p2 = admin.post("/projects", json={"name": "ScopeP2"}).json()
+
+    guest = TestClient(app)
+    guest.post(
+        "/auth/register",
+        json={"login": "guest_scope", "password": "pytest12", "displayName": "Guest"},
+    )
+    token_g = guest.post("/auth/login", json={"login": "guest_scope", "password": "pytest12"}).json()[
+        "accessToken"
+    ]
+    guest.headers["Authorization"] = f"Bearer {token_g}"
+    assert guest.get("/projects").json() == []
+
+    admin.put(f"/projects/{p1['id']}/members", json={"login": "guest_scope", "role": "view"})
+    visible = guest.get("/projects").json()
+    assert len(visible) == 1
+    assert visible[0]["id"] == p1["id"]
+    assert visible[0]["role"] == "view"
+    assert guest.get(f"/projects/{p2['id']}/nav").status_code == 403
+
+
+def test_auth_register_and_case_creator():
+    client.get("/column-settings")
+    p = client.post("/projects", json={"name": "AuthProj"}).json()
+    r = client.post(f"/projects/{p['id']}/requirements", json={"name": "R1"}).json()
+    sc = client.post(f"/requirements/{r['id']}/scenes", json={"name": "S"}).json()
+    cp = client.post(f"/scenes/{sc['id']}/checkpoints", json={"name": "C"}).json()
+    case = client.post(f"/checkpoints/{cp['id']}/cases", json={"name": "用例1"}).json()
+    fields = {f["key"]: f for f in client.get("/column-settings").json()["fields"]}
+    creator_id = fields["creator"]["id"]
+    vals = client.get(f"/nodes/case/{case['id']}/values").json()
+    creator_val = next((x["value"] for x in vals if x["fieldId"] == creator_id), None)
+    assert creator_val == "测试员"
 
 
 def test_global_columns_seeded():
@@ -128,6 +193,22 @@ def test_clear_audits_by_range():
     res = client.delete("/audits", params={"range": "all"})
     assert res.status_code == 200
     assert client.get("/audits").json()["total"] == 0
+
+
+def test_audits_filter_by_requirement():
+    p, r, fields = _setup()
+    p2 = client.post("/projects", json={"name": "P-other"}).json()
+    r2 = client.post(f"/projects/{p2['id']}/requirements", json={"name": "R2"}).json()
+    client.post(f"/requirements/{r['id']}/scenes", json={"name": "S-here"})
+    client.post(f"/requirements/{r2['id']}/scenes", json={"name": "S-there"})
+    scoped = client.get("/audits", params={"requirementId": r["id"]}).json()
+    other = client.get("/audits", params={"requirementId": r2["id"]}).json()
+    assert scoped["total"] >= 1
+    scene_here = client.get(f"/requirements/{r['id']}/tree").json()["scenes"][0]["id"]
+    for item in scoped["items"]:
+        if item["entity_type"] == "scene":
+            assert item["entity_id"] == scene_here
+    assert any(i["entity_type"] == "scene" for i in other["items"])
 
 
 def test_delete_scene_keeps_permanent_codes():
