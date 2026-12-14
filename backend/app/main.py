@@ -13,6 +13,7 @@ from app.routers import (
     groups,
     imports,
     members,
+    permission_groups,
     nodes,
     recycle,
     runs,
@@ -25,8 +26,10 @@ from app.services.codes import (
     rebuild_legacy_execution_table,
 )
 from app.services.columns import ensure_global_columns
+from app.services.project_groups import ensure_groups_for_all_projects
 from app.services.schema import (
     drop_obsolete_asset_tables,
+    ensure_project_permissions_schema,
     ensure_requirement_groups_schema,
     ensure_requirement_name_alive_unique,
     ensure_test_runs_platforms,
@@ -45,6 +48,7 @@ app.middleware("http")(auth_middleware)
 
 app.include_router(auth.router)
 app.include_router(members.router)
+app.include_router(permission_groups.router)
 app.include_router(tree.router)
 app.include_router(groups.router)
 app.include_router(columns.router)
@@ -72,6 +76,7 @@ def startup():
     rebuild_legacy_execution_table(engine)
     Base.metadata.create_all(bind=engine)
     ensure_requirement_groups_schema(engine)
+    ensure_project_permissions_schema(engine)
     ensure_requirement_name_alive_unique(engine)
     ensure_test_runs_platforms(engine)
     ensure_code_schema(engine)
@@ -81,6 +86,8 @@ def startup():
     try:
         ensure_global_columns(db)
         migrate_permanent_codes(db)
+        ensure_groups_for_all_projects(db)
+        db.commit()
     finally:
         db.close()
 

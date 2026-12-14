@@ -43,9 +43,19 @@ type CaseListParams = {
 
 export type ProjectRole = 'view' | 'edit' | 'manage'
 
+export type PermissionDef = { key: string; label: string; description: string }
+
+export type ProjectPermissionGroup = {
+  id: number
+  name: string
+  isSystem: boolean
+  permissions: string[]
+  memberCount: number
+}
+
 export type AuthUser = { id: number; login: string; displayName: string }
 
-export type ProjectWithRole = Project & { role?: ProjectRole }
+export type ProjectWithRole = Project & { role?: ProjectRole; permissions?: string[] }
 
 export const api = {
   authRegister: (login: string, password: string, displayName?: string) =>
@@ -65,14 +75,32 @@ export const api = {
   listProjects: () => http.get<ProjectWithRole[]>('/projects').then((r) => r.data),
   getMyProjectRole: (projectId: number) =>
     http.get<{ role: ProjectRole }>(`/projects/${projectId}/my-role`).then((r) => r.data),
+  permissionCatalog: () => http.get<PermissionDef[]>('/permissions/catalog').then((r) => r.data),
+  listPermissionGroups: (projectId: number) =>
+    http.get<ProjectPermissionGroup[]>(`/projects/${projectId}/permission-groups`).then((r) => r.data),
+  createPermissionGroup: (projectId: number, name: string) =>
+    http.post<ProjectPermissionGroup>(`/projects/${projectId}/permission-groups`, { name }).then((r) => r.data),
+  setPermissionGroupPermissions: (projectId: number, groupId: number, permissions: string[]) =>
+    http
+      .put(`/projects/${projectId}/permission-groups/${groupId}/permissions`, { permissions })
+      .then((r) => r.data),
+  deletePermissionGroup: (projectId: number, groupId: number) =>
+    http.delete(`/projects/${projectId}/permission-groups/${groupId}`).then((r) => r.data),
   listProjectMembers: (projectId: number) =>
     http
-      .get<Array<{ userId: number; login: string; displayName: string; role: ProjectRole }>>(
-        `/projects/${projectId}/members`,
-      )
+      .get<
+        Array<{
+          userId: number
+          login: string
+          displayName: string
+          groupIds: number[]
+          groupNames: string[]
+          role?: ProjectRole
+        }>
+      >(`/projects/${projectId}/members`)
       .then((r) => r.data),
-  upsertProjectMember: (projectId: number, login: string, role: ProjectRole) =>
-    http.put(`/projects/${projectId}/members`, { login, role }).then((r) => r.data),
+  upsertProjectMember: (projectId: number, login: string, groupIds: number[]) =>
+    http.put(`/projects/${projectId}/members`, { login, groupIds }).then((r) => r.data),
   removeProjectMember: (projectId: number, userId: number) =>
     http.delete(`/projects/${projectId}/members/${userId}`).then((r) => r.data),
   createProject: (name: string) => http.post<Project>('/projects', { name }).then((r) => r.data),

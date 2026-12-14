@@ -16,7 +16,14 @@ from app.models import (
     Version,
     utcnow,
 )
-from app.services.access import add_member, project_id_for_requirement, require_role
+from app.services.access import (
+    add_member,
+    legacy_role_from_permissions,
+    project_id_for_requirement,
+    require_permission,
+    require_role,
+    user_permissions,
+)
 from app.schemas import EnvironmentIn, EnvironmentPatch, NameIn, NamePatch, RequirementPatch, ResultIn
 from app.services.clone import clone_project, clone_requirement
 from app.services.recycle import soft_delete_project, soft_delete_requirement
@@ -35,13 +42,24 @@ def _get(db: Session, model, id_, name):
 @router.get("/projects")
 def list_projects(db: Session = Depends(get_db), user: User = Depends(require_user)):
     rows = (
-        db.query(Project, ProjectMember.role)
+        db.query(Project)
         .join(ProjectMember, ProjectMember.project_id == Project.id)
         .filter(Project.deleted_at.is_(None), ProjectMember.user_id == user.id)
         .order_by(Project.id)
         .all()
     )
-    return [{"id": p.id, "name": p.name, "role": role} for p, role in rows]
+    out = []
+    for p in rows:
+        perms = user_permissions(db, user.id, p.id)
+        out.append(
+            {
+                "id": p.id,
+                "name": p.name,
+                "role": legacy_role_from_permissions(perms),
+                "permissions": sorted(perms),
+            }
+        )
+    return out
 
 
 @router.post("/projects", status_code=201)
@@ -67,7 +85,7 @@ def patch_project(
     id: int, body: NamePatch, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
 ):
     obj = _get(db, Project, id, "project")
-    require_role(db, user, id, "manage")
+    require_permission(db, user, id, "project:manage")
     before = {"name": obj.name}
     if body.name is not None:
         ensure_unique(db, Project, Project.name == body.name, message="项目名称已存在", exclude_id=obj.id)
@@ -83,7 +101,7 @@ def delete_project(
     id: int, db: Session = Depends(get_db), who: str = Depends(actor), user: User = Depends(require_user)
 ):
     obj = _get(db, Project, id, "project")
-    require_role(db, user, id, "manage")
+    require_permission(db, user, id, "project:manage")
     write_audit(db, entity_type="project", entity_id=obj.id, action="delete", actor=who, before={"name": obj.name})
     soft_delete_project(db, obj)
     db.commit()

@@ -93,6 +93,38 @@ class ProjectMember(Base):
     user = relationship("User", backref="project_memberships")
 
 
+class ProjectUserGroup(Base):
+    """项目内用户组（预置 + 自定义），权限为 JSON 数组。"""
+
+    __tablename__ = "project_user_groups"
+    __table_args__ = (UniqueConstraint("project_id", "name", name="uq_project_user_group_name"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), nullable=False)
+    name: Mapped[str] = mapped_column(String(64), nullable=False)
+    is_system: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    permissions: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+
+    project = relationship("Project", backref="user_groups")
+
+
+class ProjectMemberGroup(Base):
+    """成员与用户组多对多（同一项目内权限取并集）。"""
+
+    __table_args__ = (
+        UniqueConstraint("project_id", "user_id", "group_id", name="uq_project_member_group"),
+    )
+
+    __tablename__ = "project_member_groups"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+    group_id: Mapped[int] = mapped_column(ForeignKey("project_user_groups.id"), nullable=False)
+
+    group = relationship("ProjectUserGroup")
+
+
 class Project(Base):
     __tablename__ = "projects"
 

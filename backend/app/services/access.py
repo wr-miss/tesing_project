@@ -1,4 +1,4 @@
-"""项目级查看 / 编辑 / 管理权限。"""
+"""项目权限：用户组权限并集 + 兼容旧 view/edit/manage 门槛。"""
 
 from fastapi import HTTPException
 from sqlalchemy import func
@@ -9,59 +9,109 @@ from app.models import (
     Checkpoint,
     Project,
     ProjectMember,
+    ProjectMemberGroup,
+    ProjectUserGroup,
     Requirement,
     Scene,
     User,
 )
+from app.permissions_catalog import permissions_from_json
+from app.services.project_groups import user_permission_set
 
-ROLE_RANK = {"view": 1, "edit": 2, "manage": 3}
+_LEGACY_MIN_PERM = {
+    "view": "project:read",
+    "edit": "case:write",
+    "manage": "member:manage",
+}
 
 
-def user_role(db: Session, user_id: int, project_id: int) -> str | None:
-    row = (
-        db.query(ProjectMember.role)
+def user_has_project_access(db: Session, user_id: int, project_id: int) -> bool:
+    member = (
+        db.query(ProjectMember.id)
         .filter(ProjectMember.project_id == project_id, ProjectMember.user_id == user_id)
         .first()
     )
-    return row[0] if row else None
+    return member is not None
+
+
+def user_permissions(db: Session, user_id: int, project_id: int) -> set[str]:
+    if not user_has_project_access(db, user_id, project_id):
+        return set()
+    return user_permission_set(db, user_id, project_id)
+
+
+def require_permission(db: Session, user: User, project_id: int, permission: str) -> set[str]:
+    perms = user_permissions(db, user.id, project_id)
+    if permission not in perms:
+        raise HTTPException(403, "无权操作该项目")
+    return perms
 
 
 def require_role(db: Session, user: User, project_id: int, minimum: str) -> str:
-    role = user_role(db, user.id, project_id)
-    if role is None or ROLE_RANK.get(role, 0) < ROLE_RANK[minimum]:
-        raise HTTPException(403, "无权操作该项目")
-    return role
+    """兼容旧三档门槛；返回合成的 legacy role 供少数 API 响应使用。"""
+    perm = _LEGACY_MIN_PERM.get(minimum, minimum)
+    perms = require_permission(db, user, project_id, perm)
+    if "member:manage" in perms:
+        return "manage"
+    if "case:write" in perms:
+        return "edit"
+    return "view"
+
+
+def legacy_role_from_permissions(perms: set[str]) -> str:
+    if "member:manage" in perms:
+        return "manage"
+    if "case:write" in perms:
+        return "edit"
+    return "view"
+
+
+def user_role(db: Session, user_id: int, project_id: int) -> str | None:
+    if not user_has_project_access(db, user_id, project_id):
+        return None
+    return legacy_role_from_permissions(user_permissions(db, user_id, project_id))
+
+
+def require_any_permission(db: Session, user: User, permission: str) -> None:
+    links = (
+        db.query(ProjectUserGroup.permissions)
+        .join(ProjectMemberGroup, ProjectMemberGroup.group_id == ProjectUserGroup.id)
+        .filter(ProjectMemberGroup.user_id == user.id)
+        .all()
+    )
+    for (raw,) in links:
+        if permission in permissions_from_json(raw):
+            return
+    raise HTTPException(403, "需要相应权限")
 
 
 def require_any_manage(db: Session, user: User) -> None:
-    ok = (
-        db.query(ProjectMember.id)
-        .filter(ProjectMember.user_id == user.id, ProjectMember.role == "manage")
-        .first()
-    )
-    if not ok:
-        raise HTTPException(403, "需要至少一个项目的管理员权限")
+    require_any_permission(db, user, "project:manage")
 
 
 def add_member(db: Session, project_id: int, user_id: int, role: str) -> ProjectMember:
+    from app.services.project_groups import ensure_system_groups, legacy_role_to_group_name, set_member_groups
+
     row = (
         db.query(ProjectMember)
         .filter(ProjectMember.project_id == project_id, ProjectMember.user_id == user_id)
         .first()
     )
-    if row:
+    if not row:
+        row = ProjectMember(project_id=project_id, user_id=user_id, role=role)
+        db.add(row)
+        db.flush()
+    else:
         row.role = role
-        return row
-    row = ProjectMember(project_id=project_id, user_id=user_id, role=role)
-    db.add(row)
+    groups = ensure_system_groups(db, project_id)
+    gname = legacy_role_to_group_name(role)
+    grp = groups.get(gname)
+    if grp:
+        set_member_groups(db, project_id, user_id, [grp.id])
     return row
 
 
 def claim_projects_without_members(db: Session, user: User) -> int:
-    """仅为「该项目尚无任何成员」的项目建立管理员（按项目粒度，不波及其他项目）。
-
-    用于注册后接管 seed/迁移留下的空成员项目；**不会**因为别的项目已有成员就把全部项目赋给当前用户。
-    """
     orphan_ids = [
         row[0]
         for row in db.query(Project.id)
