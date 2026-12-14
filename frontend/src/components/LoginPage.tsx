@@ -74,7 +74,7 @@ function LoginHeader() {
       <Typography.Title level={4} style={{ margin: '12px 0 4px' }}>
         测试用例管理平台
       </Typography.Title>
-      <Typography.Text type="secondary">登录后按项目分配查看 / 编辑权限</Typography.Text>
+      <Typography.Text type="secondary">登录后按项目用户组分配权限</Typography.Text>
     </div>
   )
 }

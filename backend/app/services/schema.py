@@ -189,3 +189,43 @@ def ensure_requirement_name_alive_unique(engine) -> None:
             )
         )
         conn.execute(text("PRAGMA foreign_keys=ON"))
+
+
+def ensure_project_permissions_schema(engine) -> None:
+    """项目用户组与成员-组关联表（create_all 之外的老库补建）。"""
+    insp = inspect(engine)
+    tables = set(insp.get_table_names())
+    with engine.begin() as conn:
+        if "project_user_groups" not in tables:
+            conn.execute(
+                text(
+                    """
+                    CREATE TABLE project_user_groups (
+                        id INTEGER NOT NULL PRIMARY KEY,
+                        project_id INTEGER NOT NULL,
+                        name VARCHAR(64) NOT NULL,
+                        is_system BOOLEAN NOT NULL DEFAULT 0,
+                        permissions TEXT NOT NULL DEFAULT '[]',
+                        FOREIGN KEY(project_id) REFERENCES projects (id),
+                        UNIQUE (project_id, name)
+                    )
+                    """
+                )
+            )
+        if "project_member_groups" not in tables:
+            conn.execute(
+                text(
+                    """
+                    CREATE TABLE project_member_groups (
+                        id INTEGER NOT NULL PRIMARY KEY,
+                        project_id INTEGER NOT NULL,
+                        user_id INTEGER NOT NULL,
+                        group_id INTEGER NOT NULL,
+                        FOREIGN KEY(project_id) REFERENCES projects (id),
+                        FOREIGN KEY(user_id) REFERENCES users (id),
+                        FOREIGN KEY(group_id) REFERENCES project_user_groups (id),
+                        UNIQUE (project_id, user_id, group_id)
+                    )
+                    """
+                )
+            )

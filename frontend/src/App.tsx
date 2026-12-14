@@ -32,14 +32,14 @@ import {
   TeamOutlined,
   LogoutOutlined,
 } from '@ant-design/icons'
-import { api } from './api'
+import { api, type ProjectWithRole } from './api'
 import { useAuth } from './auth/AuthContext'
 import { LoginPage } from './components/LoginPage'
-import { ProfileModal, ProjectMembersModal } from './components/UserAccountModals'
+import { ProfileModal } from './components/UserAccountModals'
+import { ProjectPermissionsModal } from './components/ProjectPermissionsModal'
 import type {
   ExportScope,
   FieldDef,
-  Project,
   Requirement,
   RequirementTree,
   ProjectNav,
@@ -97,7 +97,7 @@ export default function App() {
     saveThemePref(next)
     applyDocumentTheme(next)
   }
-  const [projects, setProjects] = useState<Project[]>([])
+  const [projects, setProjects] = useState<ProjectWithRole[]>([])
   const [selection, setSelection] = useState<Selection>({})
   const [collapsed, setCollapsed] = useState(false)
   const [tree, setTree] = useState<RequirementTree | null>(null)
@@ -459,8 +459,10 @@ export default function App() {
   )
 
   const currentProject = projects.find((p) => p.id === selection.projectId)
-  const canEdit = currentProject?.role === 'edit' || currentProject?.role === 'manage'
-  const canManage = currentProject?.role === 'manage'
+  const projectPermSet = new Set(currentProject?.permissions ?? [])
+  const canEdit = projectPermSet.has('case:write')
+  const canManageMembers = projectPermSet.has('member:manage')
+  const canManageProject = projectPermSet.has('project:manage')
 
   if (authBooting) {
     return (
@@ -591,11 +593,11 @@ export default function App() {
               items: [
                 {
                   key: 'members',
-                  label: '成员与权限',
-                  disabled: !canManage,
+                  label: '项目与权限',
+                  disabled: !canManageMembers,
                   onClick: () => setMembersOpen(true),
                 },
-                { key: 'rename', label: '重命名', disabled: !canManage, onClick: renameProject },
+                { key: 'rename', label: '重命名', disabled: !canManageProject, onClick: renameProject },
                 {
                   key: 'dup',
                   label: '复制项目',
@@ -606,7 +608,7 @@ export default function App() {
                   key: 'del',
                   label: '删除到回收站',
                   danger: true,
-                  disabled: !canManage,
+                  disabled: !canManageProject,
                   onClick: deleteProject,
                 },
               ],
@@ -719,9 +721,9 @@ export default function App() {
             <Button size="small" icon={<HistoryOutlined />} onClick={() => setAuditOpen(true)}>
               变更记录
             </Button>
-            {canManage ? (
+            {canManageMembers ? (
               <Button size="small" icon={<TeamOutlined />} onClick={() => setMembersOpen(true)}>
-                成员
+                项目与权限
               </Button>
             ) : null}
             <Dropdown
@@ -911,7 +913,7 @@ export default function App() {
                     onReload={handleReload}
                     onGoToPage={setPage}
                     onOpenFields={
-                      canManage
+                      canManageProject
                         ? handleOpenFields
                         : () => message.warning('表头设置需要项目管理员权限')
                     }
@@ -1101,7 +1103,7 @@ export default function App() {
         </Suspense>
       ) : null}
       <ProfileModal open={profileOpen} onClose={() => setProfileOpen(false)} />
-      <ProjectMembersModal
+      <ProjectPermissionsModal
         open={membersOpen}
         projectId={selection.projectId}
         onClose={() => setMembersOpen(false)}
