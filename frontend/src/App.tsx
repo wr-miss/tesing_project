@@ -230,9 +230,13 @@ export default function App() {
   }, [finishBootstrap])
 
   useEffect(() => {
+    if (!user) {
+      setProjects([])
+      return
+    }
     void loadProjects()
     void loadColumns().catch((e: Error) => message.error(e.message))
-  }, [loadProjects, loadColumns])
+  }, [user, loadProjects, loadColumns])
 
   const refreshProjectNav = useCallback(async () => {
     if (!selection.projectId) {
@@ -461,8 +465,10 @@ export default function App() {
   const currentProject = projects.find((p) => p.id === selection.projectId)
   const projectPermSet = new Set(currentProject?.permissions ?? [])
   const canEdit = projectPermSet.has('case:write')
+  const canImportExport = projectPermSet.has('import_export')
   const canManageMembers = projectPermSet.has('member:manage')
   const canManageProject = projectPermSet.has('project:manage')
+  const canRecycle = projectPermSet.has('recycle:manage')
 
   if (authBooting) {
     return (
@@ -629,6 +635,7 @@ export default function App() {
             }}
             reloadKey={sideNavKey}
             onCreateProject={createProject}
+            canEditStructure={canEdit}
           />
         </div>
         <div className="app-sider-recycle">
@@ -638,6 +645,7 @@ export default function App() {
             icon={<DeleteOutlined />}
             className="app-sider-recycle-btn"
             onClick={() => setRecycleOpen(true)}
+            disabled={!canRecycle}
           >
             回收站
           </Button>
@@ -742,7 +750,7 @@ export default function App() {
             </Dropdown>
             {mainView === 'library' ? (
               <Dropdown
-              disabled={!workbenchActive || !canEdit}
+              disabled={!workbenchActive || !canImportExport}
               menu={{
                 items: [
                   {
@@ -800,7 +808,7 @@ export default function App() {
                 type="primary"
                 size="small"
                 icon={<ExportOutlined />}
-                disabled={!workbenchActive}
+                disabled={!workbenchActive || !canImportExport}
               >
                 导入 / 导出
               </Button>

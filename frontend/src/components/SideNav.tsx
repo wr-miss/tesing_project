@@ -28,6 +28,8 @@ type Props = {
   /** bump to force reload (e.g. after recycle / structural edits) */
   reloadKey?: number
   onCreateProject?: () => void
+  /** 可编辑需求/分组结构（case:write） */
+  canEditStructure?: boolean
 }
 
 /** 记住每个项目的分组展开/折叠状态，刷新后不再一律展开 */
@@ -54,7 +56,16 @@ function writeOpenKeys(projectId: number, keys: string[]): void {
   }
 }
 
-export function SideNav({ projectId, nav, refreshNav, selection, onSelect, reloadKey = 0, onCreateProject }: Props) {
+export function SideNav({
+  projectId,
+  nav,
+  refreshNav,
+  selection,
+  onSelect,
+  reloadKey = 0,
+  onCreateProject,
+  canEditStructure = true,
+}: Props) {
   const [reqName, setReqName] = useState('')
   const [creatingReq, setCreatingReq] = useState(false)
   const [createReqGroupId, setCreateReqGroupId] = useState<number | null>(null)
@@ -307,14 +318,16 @@ export function SideNav({ projectId, nav, refreshNav, selection, onSelect, reloa
         <Typography.Text type="secondary" style={{ fontSize: 12, flexShrink: 0 }}>
           {r.caseCount}
         </Typography.Text>
-        <Dropdown menu={{ items: reqMenuItems(r) }} trigger={['click']}>
-          <Button
-            type="text"
-            size="small"
-            icon={<MoreOutlined />}
-            onClick={(e) => e.stopPropagation()}
-          />
-        </Dropdown>
+        {canEditStructure ? (
+          <Dropdown menu={{ items: reqMenuItems(r) }} trigger={['click']}>
+            <Button
+              type="text"
+              size="small"
+              icon={<MoreOutlined />}
+              onClick={(e) => e.stopPropagation()}
+            />
+          </Dropdown>
+        ) : null}
       </div>
     )
   }
@@ -413,11 +426,15 @@ export function SideNav({ projectId, nav, refreshNav, selection, onSelect, reloa
               ellipsis
               style={{ flex: 1, minWidth: 0, cursor: 'text' }}
               title="双击重命名"
-              onDoubleClick={(e) => {
-                e.stopPropagation()
-                setRenamingGroup(g)
-                setGroupName(g.name)
-              }}
+              onDoubleClick={
+                canEditStructure
+                  ? (e) => {
+                      e.stopPropagation()
+                      setRenamingGroup(g)
+                      setGroupName(g.name)
+                    }
+                  : undefined
+              }
             >
               {g.name}
             </Typography.Text>
@@ -426,14 +443,16 @@ export function SideNav({ projectId, nav, refreshNav, selection, onSelect, reloa
                 {children.length}
               </Typography.Text>
             ) : null}
-            <Dropdown menu={{ items: groupMenuItems(g) }} trigger={['click']}>
-              <Button
-                type="text"
-                size="small"
-                icon={<MoreOutlined />}
-                onClick={(e) => e.stopPropagation()}
-              />
-            </Dropdown>
+            {canEditStructure ? (
+              <Dropdown menu={{ items: groupMenuItems(g) }} trigger={['click']}>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<MoreOutlined />}
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </Dropdown>
+            ) : null}
           </div>
         ),
         children: (
@@ -474,29 +493,31 @@ export function SideNav({ projectId, nav, refreshNav, selection, onSelect, reloa
           onClick={(e) => e.stopPropagation()}
         >
           <Typography.Text style={{ flex: 1 }}>未分组</Typography.Text>
-          <Dropdown
-            menu={{
-              items: [
-                {
-                  key: 'add-req',
-                  label: '新建需求',
-                  onClick: ({ domEvent }) => {
-                    domEvent.stopPropagation()
-                    setCreateReqGroupId(null)
-                    setCreatingReq(true)
+          {canEditStructure ? (
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    key: 'add-req',
+                    label: '新建需求',
+                    onClick: ({ domEvent }) => {
+                      domEvent.stopPropagation()
+                      setCreateReqGroupId(null)
+                      setCreatingReq(true)
+                    },
                   },
-                },
-              ] as MenuProps['items'],
-            }}
-            trigger={['click']}
-          >
-            <Button
-              type="text"
-              size="small"
-              icon={<MoreOutlined />}
-              onClick={(e) => e.stopPropagation()}
-            />
-          </Dropdown>
+                ] as MenuProps['items'],
+              }}
+              trigger={['click']}
+            >
+              <Button
+                type="text"
+                size="small"
+                icon={<MoreOutlined />}
+                onClick={(e) => e.stopPropagation()}
+              />
+            </Dropdown>
+          ) : null}
         </div>
       ),
       children: (nav?.ungrouped.length ?? 0) > 0 ? (
@@ -602,6 +623,7 @@ export function SideNav({ projectId, nav, refreshNav, selection, onSelect, reloa
                 type="dashed"
                 block
                 icon={<PlusOutlined />}
+                disabled={!canEditStructure}
                 onClick={() => {
                   setCreateGroupParentId(null)
                   setCreatingGroup(true)
@@ -613,6 +635,7 @@ export function SideNav({ projectId, nav, refreshNav, selection, onSelect, reloa
                 type="dashed"
                 block
                 icon={<PlusOutlined />}
+                disabled={!canEditStructure}
                 onClick={() => {
                   setCreateReqGroupId(null)
                   setCreatingReq(true)
