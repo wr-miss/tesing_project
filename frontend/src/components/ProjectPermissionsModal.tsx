@@ -235,6 +235,8 @@ export function ProjectPermissionsModal({
         open={!!permGroup}
         onCancel={() => setPermGroup(null)}
         onOk={() => void saveGroupPermissions()}
+        okText="保存"
+        cancelText="取消"
         width={520}
       >
         <Checkbox.Group

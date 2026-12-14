@@ -783,22 +783,28 @@ function colResizeProps(
 function InlineName({
   value,
   onSave,
+  readOnly = false,
 }: {
   value: string
   onSave: (name: string) => Promise<void>
+  readOnly?: boolean
 }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(value)
   useEffect(() => setDraft(value), [value])
-  if (!editing) {
+  if (readOnly || !editing) {
     return (
       <span
-        style={{ cursor: 'text', flex: 1 }}
-        onClick={(e) => {
-          e.stopPropagation()
-          setEditing(true)
-        }}
-        title="单击编辑"
+        style={{ cursor: readOnly ? 'default' : 'text', flex: 1 }}
+        onClick={
+          readOnly
+            ? undefined
+            : (e) => {
+                e.stopPropagation()
+                setEditing(true)
+              }
+        }
+        title={readOnly ? undefined : '单击编辑'}
       >
         {value}
       </span>
@@ -1493,9 +1499,13 @@ export function CaseTable({
       content: <Input placeholder="名称" autoFocus onChange={(e) => { name = e.target.value }} />,
       onOk: async () => {
         const trimmed = name.trim()
-        if (!trimmed) throw new Error('请输入名称')
-        const createdId = await onOk(trimmed)
-        await onReload()
+        if (!trimmed) {
+          message.warning('请输入名称')
+          throw new Error('请输入名称')
+        }
+        try {
+          const createdId = await onOk(trimmed)
+          await onReload()
         if (opts?.reveal === 'top') {
           if (page !== 1) onGoToPage(1)
           return
@@ -1518,6 +1528,10 @@ export function CaseTable({
               caseId: createdId,
             })
           }
+        }
+        } catch (e) {
+          message.error(e instanceof Error ? e.message : '操作失败')
+          throw e
         }
       },
     })
@@ -2006,7 +2020,11 @@ export function CaseTable({
             )}
             <span className={`row-level-tag level-${row.level}`}>{tag}</span>
             <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
-              <InlineName value={name} onSave={(n) => renameRow(row, n)} />
+              <InlineName
+                value={name}
+                readOnly={readOnly}
+                onSave={(n) => renameRow(row, n)}
+              />
               {row.level === 'scene' && row.requirementName ? (
                 <Typography.Text type="secondary" style={{ fontSize: 11, lineHeight: 1.2 }}>
                   {row.requirementName}
@@ -2035,11 +2053,12 @@ export function CaseTable({
       ),
       fixed: 'right',
       width: 88,
-      render: (_, row) => (
-        <Dropdown menu={{ items: menuItems(row) }}>
-          <Button type="text" icon={<MoreOutlined />} />
-        </Dropdown>
-      ),
+      render: (_, row) =>
+        readOnly ? null : (
+          <Dropdown menu={{ items: menuItems(row) }}>
+            <Button type="text" icon={<MoreOutlined />} />
+          </Dropdown>
+        ),
     },
   ]
 
