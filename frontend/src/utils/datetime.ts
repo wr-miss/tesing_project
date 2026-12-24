@@ -33,7 +33,8 @@ export function formatLocalDateTime(v?: string | null): string {
   const d = parseUtc(v)
   if (!d) {
     // 解析不了就退回原样切片，至少不显示 "Invalid Date"
-    return v ? String(v).replace('T', ' ').slice(0, 19) : ''
+    const trimmed = v ? String(v).trim() : ''
+    return trimmed ? trimmed.replace('T', ' ').slice(0, 19) : ''
   }
   return (
     `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ` +
