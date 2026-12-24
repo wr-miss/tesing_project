@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.config import APP_VERSION, check_security_settings, settings
 from app.db import Base, SessionLocal, engine
 from app.auth_middleware import auth_middleware
 from app.routers import (
@@ -36,10 +37,10 @@ from app.services.schema import (
     sweep_orphan_node_rows,
 )
 
-app = FastAPI(title="低代码测试平台", version="0.9.0")
+app = FastAPI(title="低代码测试平台", version=APP_VERSION)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -64,6 +65,7 @@ app.include_router(recycle.router)
 
 @app.on_event("startup")
 def startup():
+    check_security_settings()
     # 启动顺序有依赖，别随手调换：
     #   1) 清遗留表
     #   2) 重建旧的 execution_results 骨架（必须在 create_all 之前，否则建不回来）

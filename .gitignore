@@ -30,3 +30,10 @@ dist-ssr/
 
 # Logs
 *.log
+# 本地探测 / 临时产物
+.workbuddy/
+.probe/
+/add.json
+/patch.json
+/run.json
+*.bak-*
