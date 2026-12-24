@@ -18,6 +18,8 @@ if url.startswith("sqlite"):
     @event.listens_for(engine, "connect")
     def _fk(dbapi_conn, _):
         dbapi_conn.execute("PRAGMA foreign_keys=ON")
+        # WAL：读写互不阻塞，缓解多人并发写入时的锁竞争
+        dbapi_conn.execute("PRAGMA journal_mode=WAL")
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
 Base = declarative_base()
