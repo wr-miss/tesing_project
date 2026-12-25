@@ -71,6 +71,7 @@ const RecycleDrawer = lazy(() =>
 import { EXPAND_DEPTH_LABEL, type ExpandDepth } from './utils/expandDepth'
 import { BrandLogo } from './components/BrandLogo'
 import {
+  THEME_PRESETS,
   loadThemePref,
   saveThemePref,
   applyDocumentTheme,
@@ -718,14 +719,45 @@ export default function App() {
                 </Button>
               </Dropdown>
             ) : null}
-            <Button
-              size="small"
-              icon={<BgColorsOutlined />}
-              title={themePref.mode === 'dark' ? '切换浅色' : '切换深色'}
-              onClick={() =>
-                updateTheme({ ...themePref, mode: themePref.mode === 'dark' ? 'light' : 'dark' })
-              }
-            />
+            <Dropdown
+              menu={{
+                items: [
+                  {
+                    key: 'mode',
+                    label: themePref.mode === 'dark' ? '切换浅色模式' : '切换深色电竞模式',
+                    onClick: () =>
+                      updateTheme({
+                        ...themePref,
+                        mode: themePref.mode === 'dark' ? 'light' : 'dark',
+                      }),
+                  },
+                  { type: 'divider' as const },
+                  ...THEME_PRESETS.map((p) => ({
+                    key: `preset-${p.key}`,
+                    label: (
+                      <Space size={8}>
+                        <span
+                          className="theme-swatch"
+                          style={{
+                            color: p.primary,
+                            background: `linear-gradient(135deg, ${p.primary}, ${p.accent})`,
+                          }}
+                        />
+                        <span>{p.name}</span>
+                        {themePref.primary === p.primary ? (
+                          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+                            当前
+                          </Typography.Text>
+                        ) : null}
+                      </Space>
+                    ),
+                    onClick: () => updateTheme({ ...themePref, primary: p.primary }),
+                  })),
+                ],
+              }}
+            >
+              <Button size="small" icon={<BgColorsOutlined />} title="切换游戏主题" />
+            </Dropdown>
             <Button size="small" icon={<HistoryOutlined />} onClick={() => setAuditOpen(true)}>
               变更记录
             </Button>

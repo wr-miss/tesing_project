@@ -1,11 +1,10 @@
 /**
- * 全站换肤：主色预设 + 浅色/深色模式。
+ * 全站游戏主题换肤：3 套电竞霓虹配色预设 + 深色/浅色模式（默认深色电竞态）。
  *
  * 分两层协作：
- * - antd 组件：ConfigProvider 的 theme（algorithm 切深色，token 定主色）；
- * - 自定义 CSS：`<html data-theme="dark">` + `--brand-primary / --brand-accent`
- *   两个 CSS 变量 —— index.css 里所有品牌色/面板色都从这两个变量派生，
- *   换预设或切深色时自定义部分与 antd 同步变色，不需要再改任何样式。
+ * - antd 组件：ConfigProvider 的 theme（algorithm 切深色，token 定主色与面板色）；
+ * - 自定义 CSS：`<html data-theme="dark|light">` + `--brand-primary / --brand-accent`
+ *   两个 CSS 变量 —— index.css 里所有霓虹光晕、渐变、标签与边框都从这两个变量派生。
  */
 import { theme as antdTheme, type ThemeConfig } from 'antd'
 
@@ -17,12 +16,14 @@ export type ThemePref = {
   primary: string
 }
 
-/** 简约：固定一套品牌色，只提供浅色 / 深色切换 */
+/** 电竞游戏主题预设 */
 export const THEME_PRESETS = [
-  { key: 'blue', name: '默认', primary: '#2563EB', accent: '#2563EB' },
+  { key: 'cyber', name: '霓虹电紫', primary: '#7C5CFF', accent: '#00E5FF' },
+  { key: 'emerald', name: '赛博翠刃', primary: '#10B981', accent: '#00E5FF' },
+  { key: 'crimson', name: '熔岩战神', primary: '#F43F5E', accent: '#FF9F1C' },
 ] as const
 
-const STORAGE_KEY = 'tc-hub-theme'
+const STORAGE_KEY = 'tc-hub-theme-v2'
 
 export function presetOf(primary: string) {
   return THEME_PRESETS.find((t) => t.primary === primary) ?? THEME_PRESETS[0]
@@ -34,14 +35,14 @@ export function loadThemePref(): ThemePref {
     if (raw) {
       const p = JSON.parse(raw) as { mode?: string; primary?: string }
       return {
-        mode: p.mode === 'dark' ? 'dark' : 'light',
+        mode: p.mode === 'light' ? 'light' : 'dark',
         primary: presetOf(p.primary ?? '').primary,
       }
     }
   } catch {
     // 坏数据直接回落默认，不值得为它中断启动
   }
-  return { mode: 'light', primary: THEME_PRESETS[0].primary }
+  return { mode: 'dark', primary: THEME_PRESETS[0].primary }
 }
 
 export function saveThemePref(p: ThemePref) {
@@ -61,18 +62,23 @@ export function applyDocumentTheme(pref: ThemePref) {
   root.style.setProperty('--brand-accent', preset.accent)
 }
 
-/** antd 侧的主题配置：深浅用算法，品牌色用 token */
+/** antd 侧的主题配置：深浅用算法，品牌色与电竞底色用 token */
 export function buildAntdTheme(pref: ThemePref): ThemeConfig {
   const dark = pref.mode === 'dark'
+  const preset = presetOf(pref.primary)
   return {
     algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
     token: {
-      colorPrimary: pref.primary,
-      colorInfo: pref.primary,
-      borderRadius: 8,
-      colorBgLayout: dark ? '#111318' : '#f4f5f7',
-      colorText: dark ? '#e9edf7' : '#1f2533',
-      colorBorderSecondary: dark ? '#232b3e' : '#eef0f5',
+      colorPrimary: preset.primary,
+      colorInfo: preset.accent,
+      borderRadius: 10,
+      colorBgLayout: dark ? '#090B14' : '#EEF2FA',
+      colorBgContainer: dark ? '#111629' : '#FFFFFF',
+      colorBgElevated: dark ? '#161D35' : '#FFFFFF',
+      colorText: dark ? '#E8EEFF' : '#182036',
+      colorTextSecondary: dark ? '#8E9CC0' : '#5E6B8A',
+      colorBorder: dark ? '#253052' : '#D9E1F2',
+      colorBorderSecondary: dark ? '#1D2642' : '#E6ECF7',
     },
   }
 }

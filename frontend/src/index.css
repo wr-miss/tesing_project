@@ -1,116 +1,122 @@
 :root {
   /* 品牌色由 theme.ts 按用户选择的预设动态覆盖（--brand-primary / --brand-accent），
-     下面这两个默认值只是首帧未注入时的兜底。 */
-  --brand-primary: #3d7bff;
-  --brand-accent: #7a5af8;
+     下面这两个默认值只是首帧未注入时的兜底（霓虹电紫）。 */
+  --brand-primary: #7c5cff;
+  --brand-accent: #00e5ff;
   --brand-gradient: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-accent) 100%);
-  --app-bg: #f4f5f7;
-  --app-canvas: #f4f5f7;
-  --sider-canvas: #ffffff;
-  --app-border: #e8ecf5;
-  --card-shadow: 0 1px 2px rgba(23, 37, 72, 0.04), 0 14px 34px -16px rgba(23, 37, 72, 0.2);
+  --app-bg: #eef2fa;
+  --app-canvas: #eef2fa;
+  --sider-canvas: #f8faff;
+  --app-border: #dce3f2;
+  --card-shadow:
+    0 2px 6px rgba(18, 25, 56, 0.05),
+    0 18px 40px -18px color-mix(in srgb, var(--brand-primary) 32%, rgba(18, 25, 56, 0.25));
 
-  /* 面板 / 中性层次（浅色） */
+  /* 面板 / 中性层次（浅色·赛博晨曦） */
   --surface: #ffffff;
-  --surface-2: #f2f5fa;
-  --surface-3: #f7f8fc;
-  --text-strong: #1a2130;
-  --text-body: #333f56;
-  --text-muted: #8f9bb0;
-  --neutral-chip-text: #667085;
-  --placeholder: #a9b4c7;
-  --scrollbar-thumb: #d7dce6;
-  --scrollbar-thumb-hover: #c2c9d6;
+  --surface-2: #f1f4fc;
+  --surface-3: #f6f8fe;
+  --text-strong: #151b2f;
+  --text-body: #323c5b;
+  --text-muted: #7f8cae;
+  --neutral-chip-text: #596584;
+  --placeholder: #9faac7;
+  --scrollbar-thumb: #cdd5ea;
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--brand-primary) 55%, #b8c2dc);
 
   /* 品牌色派生（浅色） */
-  --brand-tint-1: #eaf1ff;
-  --brand-tint-2: #d7e3ff;
-  --brand-tint-border: #b9d2ff;
-  --primary-text: #2b62d9;
-  --chip-text: #2b5fd9;
-  --chip-bg: color-mix(in srgb, var(--brand-primary) 10%, transparent);
-  --chip-border: color-mix(in srgb, var(--brand-primary) 22%, transparent);
+  --brand-tint-1: color-mix(in srgb, var(--brand-primary) 10%, #ffffff);
+  --brand-tint-2: color-mix(in srgb, var(--brand-primary) 18%, #ffffff);
+  --brand-tint-border: color-mix(in srgb, var(--brand-primary) 32%, transparent);
+  --primary-text: color-mix(in srgb, var(--brand-primary) 88%, #101628);
+  --chip-text: var(--primary-text);
+  --chip-bg: color-mix(in srgb, var(--brand-primary) 11%, transparent);
+  --chip-border: color-mix(in srgb, var(--brand-primary) 26%, transparent);
 
   /* 表格（浅色） */
-  --thead-grad: linear-gradient(180deg, #f2f7ff 0%, #e8f0fd 100%);
-  --thead-text: #3d4a61;
-  --thead-border: #dfe8f8;
-  --row-even: #f5f8fe;
-  --row-hover: #e9f1ff;
-  --row-hover-soft: #f6f9ff;
-  --row-selected: #dfebff;
+  --thead-grad: linear-gradient(180deg, #f3f6ff 0%, #e7edfc 100%);
+  --thead-text: #364161;
+  --thead-border: #d8e1f5;
+  --row-even: #f5f7fd;
+  --row-hover: color-mix(in srgb, var(--brand-primary) 9%, #ffffff);
+  --row-hover-soft: #f3f6fe;
+  --row-selected: color-mix(in srgb, var(--brand-primary) 15%, #ffffff);
 
   /* 顶栏 / 底栏（浅色） */
-  --header-grad: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
-  --header-border: #e4eaf7;
-  --footer-grad: linear-gradient(180deg, #fbfcff 0%, #f4f7fd 100%);
+  --header-grad: linear-gradient(180deg, #ffffff 0%, #f5f8ff 100%);
+  --header-border: #dce4f5;
+  --footer-grad: linear-gradient(180deg, #f9fbff 0%, #f0f4fd 100%);
 
   /* 零部件（浅色） */
-  --stale-bg: #fffbe6;
-  --caret-text: #52607a;
-  --caret-bg: #eef2f9;
-  --caret-border: #dde4f0;
-  --tag-scene-bg: #e8f0ff;
-  --tag-scene-border: #d2e0ff;
-  --tag-scene-text: #2b5fd9;
-  --tag-cp-bg: #f2ecff;
-  --tag-cp-border: #e2d5ff;
-  --tag-cp-text: #6b46d9;
-  --tag-case-bg: #e6f7f0;
-  --tag-case-border: #cdeee0;
-  --tag-case-text: #1c8560;
+  --stale-bg: #fff8e6;
+  --caret-text: #4c587a;
+  --caret-bg: #edf1fa;
+  --caret-border: #d7e0f2;
+  --tag-scene-bg: color-mix(in srgb, #00b8d9 12%, #ffffff);
+  --tag-scene-border: color-mix(in srgb, #00b8d9 30%, transparent);
+  --tag-scene-text: #007a94;
+  --tag-cp-bg: color-mix(in srgb, #7c5cff 12%, #ffffff);
+  --tag-cp-border: color-mix(in srgb, #7c5cff 30%, transparent);
+  --tag-cp-text: #5a3be0;
+  --tag-case-bg: color-mix(in srgb, #10b981 12%, #ffffff);
+  --tag-case-border: color-mix(in srgb, #10b981 30%, transparent);
+  --tag-case-text: #0a7f58;
 }
 
-/* ---------------- 深色模式（html[data-theme='dark']，由主题开关切换） ---------------- */
+/* ---------------- 深色电竞模式（html[data-theme='dark']，默认开启） ---------------- */
 [data-theme='dark'] {
-  --app-bg: #0d1119;
-  --app-canvas: #111318;
-  --sider-canvas: #161920;
-  --app-border: #232b3e;
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 34px -16px rgba(0, 0, 0, 0.55);
+  --app-bg: #090b14;
+  --app-canvas: #0b0e1a;
+  --sider-canvas: #0f1324;
+  --app-border: #202948;
+  --card-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brand-primary) 26%, transparent),
+    0 20px 54px -20px color-mix(in srgb, var(--brand-primary) 42%, rgba(0, 0, 0, 0.85));
 
-  --surface: #161c2a;
-  --surface-2: #1b2334;
-  --surface-3: #1a2130;
-  --text-strong: #e9edf7;
-  --text-body: #c3cbdd;
-  --text-muted: #7d8aa5;
-  --neutral-chip-text: #8e9bb5;
-  --placeholder: #55617a;
-  --scrollbar-thumb: #333c52;
-  --scrollbar-thumb-hover: #42507a;
+  --surface: #111629;
+  --surface-2: #171e36;
+  --surface-3: #141a30;
+  --text-strong: #edf2ff;
+  --text-body: #c5d0ee;
+  --text-muted: #7f8fb8;
+  --neutral-chip-text: #94a3c9;
+  --placeholder: #546287;
+  --scrollbar-thumb: #2b365a;
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--brand-accent) 60%, #3a4875);
 
-  --brand-tint-1: color-mix(in srgb, var(--brand-primary) 18%, var(--surface));
-  --brand-tint-2: color-mix(in srgb, var(--brand-primary) 28%, var(--surface));
-  --brand-tint-border: color-mix(in srgb, var(--brand-primary) 38%, transparent);
-  --primary-text: color-mix(in srgb, var(--brand-primary) 45%, #ffffff);
+  --brand-tint-1: color-mix(in srgb, var(--brand-primary) 20%, var(--surface));
+  --brand-tint-2: color-mix(in srgb, var(--brand-primary) 30%, var(--surface));
+  --brand-tint-border: color-mix(in srgb, var(--brand-accent) 40%, transparent);
+  --primary-text: color-mix(in srgb, var(--brand-accent) 55%, #ffffff);
   --chip-text: var(--primary-text);
+  --chip-bg: color-mix(in srgb, var(--brand-primary) 18%, transparent);
+  --chip-border: color-mix(in srgb, var(--brand-accent) 30%, transparent);
 
-  --thead-grad: linear-gradient(180deg, #1c2436 0%, #182031 100%);
-  --thead-text: #a9b4cc;
-  --thead-border: #2a3550;
-  --row-even: #141a29;
-  --row-hover: color-mix(in srgb, var(--brand-primary) 14%, var(--surface));
-  --row-hover-soft: #19202f;
-  --row-selected: color-mix(in srgb, var(--brand-primary) 24%, var(--surface));
+  --thead-grad: linear-gradient(180deg, #18203a 0%, #131a30 100%);
+  --thead-text: #b7c4e8;
+  --thead-border: #273256;
+  --row-even: #0f1426;
+  --row-hover: color-mix(in srgb, var(--brand-primary) 16%, var(--surface));
+  --row-hover-soft: #151c33;
+  --row-selected: color-mix(in srgb, var(--brand-primary) 26%, var(--surface));
 
-  --header-grad: linear-gradient(180deg, #171d2b 0%, #151b28 100%);
-  --header-border: #232b3e;
-  --footer-grad: linear-gradient(180deg, #161c2a 0%, #141a27 100%);
+  --header-grad: linear-gradient(180deg, #13192f 0%, #0e1326 100%);
+  --header-border: #222c4d;
+  --footer-grad: linear-gradient(180deg, #11162a 0%, #0d1122 100%);
 
-  --stale-bg: rgba(212, 136, 6, 0.14);
-  --caret-text: #9aa7c2;
-  --caret-bg: #222a3c;
-  --caret-border: #2c3650;
-  --tag-scene-bg: rgba(96, 144, 255, 0.16);
-  --tag-scene-border: rgba(96, 144, 255, 0.32);
-  --tag-scene-text: #8db0ff;
-  --tag-cp-bg: rgba(150, 110, 255, 0.16);
-  --tag-cp-border: rgba(150, 110, 255, 0.32);
-  --tag-cp-text: #b79aff;
-  --tag-case-bg: rgba(45, 190, 140, 0.16);
-  --tag-case-border: rgba(45, 190, 140, 0.32);
-  --tag-case-text: #6fd8ac;
+  --stale-bg: rgba(255, 179, 0, 0.14);
+  --caret-text: #9eb0db;
+  --caret-bg: #1d2542;
+  --caret-border: #2b365c;
+  --tag-scene-bg: rgba(0, 229, 255, 0.14);
+  --tag-scene-border: rgba(0, 229, 255, 0.36);
+  --tag-scene-text: #67f0ff;
+  --tag-cp-bg: rgba(124, 92, 255, 0.18);
+  --tag-cp-border: rgba(167, 139, 250, 0.38);
+  --tag-cp-text: #c4b5fd;
+  --tag-case-bg: rgba(16, 185, 129, 0.16);
+  --tag-case-border: rgba(52, 211, 153, 0.38);
+  --tag-case-text: #6ee7b7;
 }
 
 html, body, #root {
@@ -1610,10 +1616,80 @@ tr.row-flash > td {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: var(--app-bg, #f5f7fb);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(65% 55% at 15% 15%, color-mix(in srgb, var(--brand-primary) 26%, transparent), transparent 65%),
+    radial-gradient(55% 50% at 85% 85%, color-mix(in srgb, var(--brand-accent) 22%, transparent), transparent 65%),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--brand-accent) 5%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--brand-primary) 5%, transparent) 1px,
+      transparent 1px
+    ),
+    var(--app-bg, #090b14);
+  background-size: auto, auto, 42px 42px, 42px 42px, auto;
 }
+
 .login-card {
   width: 100%;
-  max-width: 400px;
-  box-shadow: var(--card-shadow, 0 8px 24px rgba(0, 0, 0, 0.08));
+  max-width: 420px;
+  border-radius: 16px !important;
+  background: color-mix(in srgb, var(--surface) 88%, transparent) !important;
+  backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in srgb, var(--brand-accent) 28%, var(--app-border)) !important;
+  box-shadow: var(--card-shadow);
+}
+
+.login-logo-halo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--brand-primary) 28%, transparent), transparent 72%);
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--brand-accent) 45%, transparent));
+}
+
+.login-title {
+  margin: 10px 0 4px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.5px;
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+/* 电竞主按钮与顶栏微光细节 */
+.app-main-header {
+  border-bottom: 1px solid color-mix(in srgb, var(--brand-accent) 18%, var(--header-border)) !important;
+}
+
+[data-theme='dark'] .ant-btn-primary:not(:disabled):not(.ant-btn-dangerous) {
+  background: var(--brand-gradient);
+  border: none;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--brand-primary) 38%, transparent);
+}
+
+[data-theme='dark'] .ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):hover {
+  filter: brightness(1.08);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--brand-accent) 40%, transparent);
+}
+
+[data-theme='dark'] .app-sider-brand {
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--brand-accent) 25%, transparent));
+}
+
+.theme-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  box-shadow: 0 0 6px color-mix(in srgb, currentColor 50%, transparent);
 }
