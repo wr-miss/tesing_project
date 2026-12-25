@@ -27,7 +27,7 @@ export function LoginPage() {
 
   return (
     <div className="login-page">
-      <Card className="login-card" bordered={false}>
+      <Card className="login-card" variant="borderless">
         <LoginHeader />
         <Tabs
           activeKey={tab}
@@ -69,9 +69,11 @@ export function LoginPage() {
 
 function LoginHeader() {
   return (
-    <div style={{ textAlign: 'center', marginBottom: 16 }}>
-      <BrandLogo />
-      <Typography.Title level={4} style={{ margin: '12px 0 4px' }}>
+    <div style={{ textAlign: 'center', marginBottom: 18 }}>
+      <div className="login-logo-halo">
+        <BrandLogo size={64} />
+      </div>
+      <Typography.Title level={4} className="login-title">
         测试用例管理平台
       </Typography.Title>
       <Typography.Text type="secondary">登录后按项目用户组分配权限</Typography.Text>
