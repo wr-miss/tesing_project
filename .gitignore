@@ -37,3 +37,11 @@ dist-ssr/
 /patch.json
 /run.json
 *.bak-*
+
+# SQLite WAL 临时文件
+*.db-wal
+*.db-shm
+
+# Cloud Run 本地打包依赖与个人项目绑定
+/vendor/
+.firebaserc
